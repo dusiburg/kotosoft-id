@@ -1,0 +1,112 @@
+{
+  "ChangeLanguage": "Cambia lingua",
+  "LoginPage": {
+    "title": "Benvenuto in Kotosoft ID",
+    "subtitle": "Il sistema ID unificato di Kotosoft",
+    "email": {
+      "title": "Email",
+      "invalid": "Inserisci un indirizzo email valido"
+    },
+    "password": {
+      "title": "Password",
+      "minLength": "La password deve contenere almeno 8 caratteri"
+    },
+    "required": "Questo campo è obbligatorio",
+    "login": "Accedi",
+    "noAccountNote": "Non hai ancora un account Kotosoft ID? Registrati <register>qui</register>."
+  },
+  "RegisterPage": {
+    "title": "Registrati a Kotosoft ID",
+    "subtitle": "Crea un account nel sistema ID unificato di Kotosoft",
+    "email": {
+      "title": "Email",
+      "invalid": "Inserisci un indirizzo email valido"
+    },
+    "password": {
+      "title": "Password",
+      "minLength": "La password deve contenere almeno 8 caratteri"
+    },
+    "firstName": {
+      "title": "Il tuo nome",
+      "minLength": "Il nome deve contenere almeno 2 caratteri",
+      "maxLength": "Il nome deve contenere al massimo 64 caratteri"
+    },
+    "secondName": {
+      "title": "Il tuo cognome",
+      "minLength": "Il cognome deve contenere almeno 2 caratteri",
+      "maxLength": "Il cognome deve contenere al massimo 64 caratteri"
+    },
+    "sex": {
+      "title": "Sesso",
+      "select": "Scegli il tuo sesso",
+      "male": "Maschile",
+      "female": "Femminile"
+    },
+    "required": "Questo campo è obbligatorio",
+    "next": "Avanti",
+    "back": "Indietro",
+    "register": "Registrati",
+    "hasAccountNote": "Hai già un account Kotosoft ID? Accedi <login>qui</login>."
+  },
+  "MePage": {
+    "loadError": "Qualcosa è andato storto. Impossibile caricare l'utente.",
+    "items": {
+      "profile": {
+        "title": "Profilo",
+        "form": {
+          "firstName": {
+            "title": "Il tuo nome",
+            "minLength": "Il nome deve contenere almeno 2 caratteri",
+            "maxLength": "Il nome deve contenere al massimo 64 caratteri"
+          },
+          "secondName": {
+            "title": "Il tuo cognome",
+            "minLength": "Il cognome deve contenere almeno 2 caratteri",
+            "maxLength": "Il cognome deve contenere al massimo 64 caratteri"
+          },
+          "birthdate": {
+            "title": "Data di nascita",
+            "pick": "Seleziona la tua data di nascita"
+          },
+          "required": "Questo campo è obbligatorio",
+          "save": "Salva",
+          "successfullyUpdated": "Il tuo profilo è aggiornato con successo!",
+          "updateError": "Si è verificato un errore durante l'aggiornamento. Riprova più tardi."
+        }
+      },
+      "applications": {
+        "title": "Applicazioni",
+        "authorized": "Autorizzato il",
+        "revoke": "Revoca"
+      },
+      "positions": {
+        "title": "Posizioni"
+      },
+      "logout": "Esci"
+    }
+  },
+  "ConsentPage": {
+    "title": "Accesso a {service}",
+    "subtitle": "{service} vuole accedere al tuo account Kotosoft ID per:",
+    "invalidSession": "Questa sessione non è valida. Torna all'applicazione e riprova.",
+    "scopes": {
+      "profile:read": "Visualizzare le informazioni del tuo profilo",
+      "profile:edit": "Modificare le informazioni del tuo profilo"
+    },
+    "allow": "Consenti",
+    "deny": "Annulla",
+    "toApp": "Torna all'applicazione",
+    "toHome": "Torna alla home"
+  },
+  "theme": {
+    "light": "Chiaro",
+    "dark": "Scuro",
+    "system": "Sistema"
+  },
+  "errors": {
+    "serverError": "Errore del server. Riprova più tardi.",
+    "invalidCredentialsError": "Email o password non corretti",
+    "emailAlreadyExistsError": "Questa email è già in uso",
+    "allFieldsRequired": "Inserisci tutti i campi, per favore"
+  }
+}

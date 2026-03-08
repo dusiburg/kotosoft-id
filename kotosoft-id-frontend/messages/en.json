@@ -1,0 +1,112 @@
+{
+  "ChangeLanguage": "Change language",
+  "LoginPage": {
+    "title": "Welcome to Kotosoft ID",
+    "subtitle": "Unified ID system of Dusiburg",
+    "email": {
+      "title": "Email",
+      "invalid": "Please enter a correct email"
+    },
+    "password": {
+      "title": "Password",
+      "minLength": "Password must have at least 8 symbols"
+    },
+    "required": "This field is required",
+    "login": "Login",
+    "noAccountNote": "You don't have a Kotosoft ID account? You can register <register>here</register>."
+  },
+  "RegisterPage":{
+    "title": "Sign up in Kotosoft ID",
+    "subtitle": "Create an account in the unified ID system of Dusiburg",
+    "email": {
+      "title": "Email",
+      "invalid": "Please enter a correct email"
+    },
+    "password": {
+      "title": "Password",
+      "minLength": "Password must have at least 8 symbols"
+    },
+    "firstName": {
+      "title": "Your first name",
+      "minLength": "First name must have at least 2 characters",
+      "maxLength": "First name must contain no more than 64 characters"
+    },
+    "secondName": {
+      "title": "Your last name",
+      "minLength": "Last name must have at least 2 characters",
+      "maxLength": "Last name must contain no more than 64 characters"
+    },
+    "sex": {
+      "title": "Sex",
+      "select": "Specify Your sex",
+      "male": "Male",
+      "female": "Female"
+    },
+    "required": "This field is required",
+    "next": "Next",
+    "back": "Back",
+    "register": "Sign in",
+    "hasAccountNote": "You already have a Kotosoft ID account? You can log in <login>here</login>."
+  },
+  "MePage": {
+    "loadError": "Something has gone wrong. It's impossible to load user.",
+    "items": {
+      "profile": {
+        "title": "Profile",
+        "form": {
+          "firstName": {
+            "title": "Your first name",
+            "minLength": "First name must have at least 2 characters",
+            "maxLength": "First name must contain no more than 64 characters"
+          },
+          "secondName": {
+            "title": "Your last name",
+            "minLength": "Last name must have at least 2 characters",
+            "maxLength": "Last name must contain no more than 64 characters"
+          },
+          "birthdate": {
+            "title": "Date of birth",
+            "pick": "Select Your date of birth"
+          },
+          "required": "This field is required",
+          "save": "Save",
+          "successfullyUpdated": "Your profile is updated successfully!",
+          "updateError": "An error occurred during the update. Please try again later."
+        }
+      },
+      "applications": {
+        "title": "Applications",
+        "authorized": "Autorized on",
+        "revoke": "Revoke"
+      },
+      "positions": {
+        "title": "Positions"
+      },
+      "logout": "Logout"
+    }
+  },
+  "ConsentPage": {
+    "title": "Access to {service}",
+    "subtitle": "{service} wants to access Your Kotosoft ID account to:",
+    "invalidSession": "This session is invalid. Please go back to Your application and try again.",
+    "scopes": {
+      "profile:read": "See information of Your profile",
+      "profile:edit": "Edit information of Your profile"
+    },
+    "allow": "Allow",
+    "deny": "Deny",
+    "toApp": "Back to application",
+    "toHome": "Back to home page"
+  },
+  "theme": {
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
+  },
+  "errors": {
+    "serverError": "Server error. Please try again later.",
+    "invalidCredentialsError": "Incorrect email or password",
+    "emailAlreadyExistsError": "This email is already in use",
+    "allFieldsRequired": "Please fill in all the fields"
+  }
+}
