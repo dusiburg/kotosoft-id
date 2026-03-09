@@ -14,7 +14,7 @@ steps:
     image: node:20-alpine
     commands:
       - cd kotosoft-id-frontend
-      - npm ci
+      - npm install
       - npm run lint
 
   - name: build and push backend
