@@ -14,6 +14,7 @@ type User struct {
 	SecondName   string     `db:"second_name"   json:"second_name"`
 	BirthDate    *time.Time `db:"birth_date"    json:"birth_date,omitempty"`
 	Sex          string     `db:"sex"           json:"sex"`
+	IsAdmin      bool       `db:"is_admin"      json:"is_admin"`
 	CreatedAt    time.Time  `db:"created_at"    json:"created_at"`
 	UpdatedAt    time.Time  `db:"updated_at"    json:"updated_at"`
 }

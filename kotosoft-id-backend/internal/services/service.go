@@ -43,13 +43,26 @@ type OAuthRepo interface {
 	UpdateConsentLastUsed(ctx context.Context, userID, clientID uuid.UUID) error
 	GetUserConsentsByClientID(ctx context.Context, userID uuid.UUID, clientID uuid.UUID) ([]models.UserConsent, error)
 	RevokeConsent(ctx context.Context, userID, clientID uuid.UUID, revokedBy *uuid.UUID) error
+	UpsertClient(ctx context.Context, client models.OAuthClient) error
 }
 
 type PositionRepo interface {
+	GetAllPermissions(ctx context.Context) ([]models.Permission, error)
+	GetPermissionByCode(ctx context.Context, code string) (*models.Permission, error)
+	GetPositionPermissions(ctx context.Context, positionID uuid.UUID) ([]models.Permission, error)
+	AddPermissionToPosition(ctx context.Context, positionID, permissionID uuid.UUID) error
+	RemovePermissionFromPosition(ctx context.Context, positionID, permissionID uuid.UUID) error
+
+	GetPositionByCode(ctx context.Context, code string) (*models.Position, error)
 	GetUserPositions(ctx context.Context, userID uuid.UUID, locale string) ([]models.PositionLocalized, error)
 	GetAllPositions(ctx context.Context, locale string) ([]models.PositionLocalized, error)
 	UpsertPositionForLocale(ctx context.Context, code, locale, name string, description *string) error
-	UserHasPosition(ctx context.Context, userID uuid.UUID, code string) (bool, error)
+
+	AssignPosition(ctx context.Context, userID, positionID uuid.UUID, assignedBy *uuid.UUID, validFrom any, validTo *any) error
+	RevokePosition(ctx context.Context, userID, positionID uuid.UUID) error
+
+	UserHasPermission(ctx context.Context, userID uuid.UUID, permissionCode string) (bool, string, error)
+	GetUserPermissions(ctx context.Context, userID uuid.UUID) ([]models.Permission, error)
 }
 
 type TokenConfig struct {

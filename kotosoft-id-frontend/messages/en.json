@@ -97,6 +97,9 @@
           "saveError": "Failed to save position"
         }
       },
+      "admin": {
+        "title": "Administration"
+      },
       "logout": "Logout"
     }
   },
