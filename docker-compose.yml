@@ -1,6 +1,6 @@
 services:
   kotosoft_id_backend:
-    image: host.docker.internal:5000/kotosoft_id_backend:latest
+    image: localhost:5000/kotosoft_id_backend:latest
     restart: unless-stopped
     environment:
       SERVER_ADDR: ":8080"
@@ -26,7 +26,7 @@ services:
       - kotosoft_id_network
 
   kotosoft_id_frontend:
-    image: host.docker.internal:5000/kotosoft_id_frontend:latest
+    image: localhost:5000/kotosoft_id_frontend:latest
     restart: unless-stopped
     environment:
       PUBLIC_URL: ${FRONTEND_URL}
