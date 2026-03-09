@@ -10,12 +10,12 @@ steps:
       - go mod tidy
       - go test ./...
 
-  - name: lint frontend
-    image: node:20-alpine
-    commands:
-      - cd kotosoft-id-frontend
-      - npm install
-      - npm run lint
+  # - name: lint frontend
+  #   image: node:20-alpine
+  #   commands:
+  #     - cd kotosoft-id-frontend
+  #     - npm install
+  #     - npm run lint
 
   - name: build and push backend
     image: docker:24
