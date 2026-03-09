@@ -71,7 +71,7 @@ func (h *OAuthHandler) SessionLogin(c *gin.Context) {
 		return
 	}
 
-	c.Status(http.StatusOK)
+	c.JSON(http.StatusOK, gin.H{})
 }
 
 func (h *OAuthHandler) SessionAttach(c *gin.Context) {

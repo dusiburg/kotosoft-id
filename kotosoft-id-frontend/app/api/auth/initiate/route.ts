@@ -15,7 +15,7 @@ export async function GET() {
   const params = new URLSearchParams({
     client_id: process.env.CLIENT_ID!,
     redirect_uri: `${process.env.PUBLIC_URL}/api/callback`,
-    scope: "profile:read profile:edit profile:consent:read",
+    scope: "profile:read profile:edit profile:consent:read profile:consent:delete",
     response_type: "code",
     code_challenge: challenge,
     code_challenge_method: "S256",

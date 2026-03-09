@@ -77,10 +77,25 @@
       "applications": {
         "title": "Applicazioni",
         "authorized": "Autorizzato il",
-        "revoke": "Revoca"
+        "revoke": "Revoca",
+        "successfullyRevoked": "Accesso all'applicazione revocato con successo!",
+        "revocationError": "Impossibile revocare l'accesso all'applicazione"
       },
       "positions": {
-        "title": "Posizioni"
+        "title": "Posizioni",
+        "loading": "Caricamento delle posizioni…",
+        "empty": "Non hai ancora posizioni assegnate.",
+        "noDescription": "Nessuna descrizione",
+        "form": {
+          "title": "Gestione delle posizioni",
+          "code": "Codice posizione",
+          "name": "Nome",
+          "description": "Descrizione",
+          "save": "Salva",
+          "required": "Compila tutti i campi obbligatori",
+          "saved": "Posizione salvata con successo",
+          "saveError": "Impossibile salvare la posizione"
+        }
       },
       "logout": "Esci"
     }

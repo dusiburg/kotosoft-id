@@ -10,6 +10,7 @@ import { useState } from "react";
 import { Logout } from "@/actions/auth";
 import Profile from "./items/profile";
 import Applications from "./items/applications";
+import Positions from "./items/positions";
 
 interface Props {
   userData: User | null;
@@ -26,7 +27,7 @@ export default function MeClient({ userData, consentsData }: Props) {
   const items = [
     {"name": t("items.profile.title"), "icon": <UserIcon />, "component": <Profile user={user} setUser={setUser} />},
     {"name": t("items.applications.title"), "icon": <AppWindowMacIcon />, "component": <Applications consents={consents} setConsents={setConsents} />},
-    {"name": t("items.positions.title"), "icon": <BriefcaseBusinessIcon />},    
+    {"name": t("items.positions.title"), "icon": <BriefcaseBusinessIcon />, "component": <Positions />},    
   ]
 
   return (

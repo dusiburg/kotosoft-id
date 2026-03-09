@@ -31,6 +31,11 @@ export interface Consent {
   isRevokable: boolean
 }
 
+export interface Position {
+  code: string
+  name: string
+  description?: string | null
+}
 
 export const localeMap = {
   ru,

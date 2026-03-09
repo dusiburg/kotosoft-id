@@ -77,10 +77,25 @@
       "applications": {
         "title": "Applications",
         "authorized": "Autorized on",
-        "revoke": "Revoke"
+        "revoke": "Revoke",
+        "successfullyRevoked": "Access successfully revoked!",
+        "revocationError": "Failed to revoke access"
       },
       "positions": {
-        "title": "Positions"
+        "title": "Positions",
+        "loading": "Loading positions…",
+        "empty": "You don't have any positions yet.",
+        "noDescription": "No description",
+        "form": {
+          "title": "Manage positions",
+          "code": "Code",
+          "name": "Name",
+          "description": "Description",
+          "save": "Save",
+          "required": "Please fill in all required fields",
+          "saved": "Position saved successfully",
+          "saveError": "Failed to save position"
+        }
       },
       "logout": "Logout"
     }
