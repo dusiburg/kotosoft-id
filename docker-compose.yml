@@ -51,7 +51,7 @@ services:
       - proxy
 
 networks:
-  kotosoft_id_net:
+  kotosoft_id_network:
     driver: bridge
   proxy:
     external: true

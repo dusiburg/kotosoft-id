@@ -10,7 +10,7 @@ export default async function Me() {
     redirect("/api/auth/initiate");
   }
 
-  var consents = await getConsents();
+  const consents = await getConsents();
 
   return <MeComponent userData={user} consentsData={consents} />;
 }

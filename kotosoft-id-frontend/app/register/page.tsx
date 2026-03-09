@@ -91,7 +91,7 @@ export default function RegisterPage() {
                   </Field>
 
                   <Field>
-                    <Button onClick={(e) => setStep(1)} variant="default" disabled={isSubmitting}>
+                    <Button onClick={() => setStep(1)} variant="default" disabled={isSubmitting}>
                       {t("next")}
                       <ArrowRight />
                     </Button>
