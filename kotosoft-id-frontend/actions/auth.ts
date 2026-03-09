@@ -27,7 +27,7 @@ export async function clearTokens() {
   store.delete("refresh_token");
 }
 
-async function tryRefresh(): Promise<boolean> {
+export async function tryRefresh(): Promise<boolean> {
   if (refreshPromise) return refreshPromise;
 
   refreshPromise = (async () => {

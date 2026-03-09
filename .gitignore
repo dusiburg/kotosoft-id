@@ -1,5 +1,6 @@
 kotosoft-id-frontend/node_modules
-kotosoft-id-frontend/.next/
+kotosoft-id-frontend/.next
+kotosoft-id-frontend/output
 kotosoft-id-frontend/.env
 kotosoft-id-frontend/next-env.d.ts
 

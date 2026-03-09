@@ -30,13 +30,15 @@ func (h *AuthHandler) Register(c *gin.Context) {
 		return
 	}
 
-	service, err := h.svc.AuthenticateClient(c.Request.Context(), services.ClientAuth{ClientID: id, ClientSecret: secret})
+	client, err := h.svc.AuthenticateClient(c.Request.Context(), services.ClientAuth{
+		ClientID:     id,
+		ClientSecret: secret,
+	})
 	if err != nil {
 		c.Error(models.ErrUnauthorized)
 		return
 	}
-
-	if !service.Trusted {
+	if !client.Trusted {
 		c.Error(models.ErrForbidden)
 		return
 	}
@@ -59,12 +61,23 @@ func (h *AuthHandler) Refresh(c *gin.Context) {
 		return
 	}
 
-	pair, err := h.svc.RefreshTokens(c.Request.Context(), input.RefreshToken)
-	if err != nil {
-		c.Error(err)
+	id, secret, ok := c.Request.BasicAuth()
+	if !ok {
+		c.Error(models.ErrUnauthorized)
 		return
 	}
 
+	pair, err := h.svc.ExchangeRefreshToken(
+		c.Request.Context(),
+		services.ClientAuth{ClientID: id, ClientSecret: secret},
+		input.RefreshToken,
+	)
+	if err != nil {
+		c.Error(models.ErrUnauthorized)
+		return
+	}
+
+	pair.User = nil
 	c.JSON(http.StatusOK, pair)
 }
 

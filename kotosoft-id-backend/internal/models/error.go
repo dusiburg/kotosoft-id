@@ -14,6 +14,7 @@ var (
 	ErrInsufficientScope = &APIError{Code: 403, Slug: "insufficient_scope", Message: "The access token does not contain the required scope"}
 	ErrNotFound          = &APIError{Code: 404, Slug: "not_found", Message: "Resource not found"}
 	ErrAlreadyExists     = &APIError{Code: 409, Slug: "already_exists", Message: "Resource already exists"}
+	ErrTooManyRequests   = &APIError{Code: 429, Slug: "too_many_requests", Message: "Too many requests"}
 	ErrInternal          = &APIError{Code: 500, Slug: "internal", Message: "Internal server error"}
 )
 

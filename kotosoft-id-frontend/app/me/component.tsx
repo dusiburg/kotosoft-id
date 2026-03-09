@@ -13,7 +13,7 @@ import Applications from "./items/applications";
 
 interface Props {
   userData: User | null;
-  consentsData: Consent[] | [];
+  consentsData: Consent[] | null;
 }
 
 export default function MeClient({ userData, consentsData }: Props) {

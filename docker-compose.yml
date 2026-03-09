@@ -1,0 +1,52 @@
+services:
+  kotosoft_id_backend:
+    image: host.docker.internal:5000/kotosoft_id_backend:latest
+    restart: unless-stopped
+    environment:
+      SERVER_ADDR: ":8080"
+      FRONTEND_URL: ${FRONTEND_URL}
+      POSTGRES_URL: ${POSTGRES_URL}
+      POSTGRES_MIGRATION_FILE_PATH: ./migrations/migrations.sql
+      REDIS_URL: ${REDIS_URL}
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_EXPIRATION_HOURS: ${JWT_EXPIRATION_HOURS:-24h}
+
+      CLIENT_ID: ${CLIENT_ID}
+      CLIENT_SECRET: ${CLIENT_SECRET}
+      CLIENT_NAME: ${CLIENT_NAME}
+      CLIENT_REDIRECT_URIS: ${CLIENT_REDIRECT_URIS}
+    expose:
+      - "8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - kotosoft_id_network
+
+  kotosoft_id_frontend:
+    image: host.docker.internal:5000/kotosoft_id_frontend:latest
+    restart: unless-stopped
+    environment:
+      PUBLIC_URL: ${FRONTEND_URL}
+      KOTOSOFT_ID_API_URL: http://kotosoft_id_backend:8080
+      CLIENT_ID: ${CLIENT_ID}
+      CLIENT_SECRET: ${CLIENT_SECRET}
+      VIRTUAL_HOST: ${DOMAIN}
+      VIRTUAL_PORT: 3000
+      LETSENCRYPT_HOST: ${DOMAIN}
+      LETSENCRYPT_EMAIL: ${LETSENCRYPT_EMAIL}
+    expose:
+      - "3000"
+    depends_on:
+      - kotosoft_id_backend
+    networks:
+      - kotosoft_id_network
+      - proxy
+
+networks:
+  kotosoft_id_net:
+    driver: bridge
+  proxy:
+    external: true
