@@ -67,6 +67,8 @@ steps:
         from_secret: CLIENT_REDIRECT_URIS
       DOMAIN:
         from_secret: DOMAIN
+      API_DOMAIN:
+        from_secret: API_DOMAIN
       LETSENCRYPT_EMAIL:
         from_secret: LETSENCRYPT_EMAIL
     commands:
