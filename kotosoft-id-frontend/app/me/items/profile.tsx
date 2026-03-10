@@ -8,7 +8,7 @@ import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { BirthdatePicker } from "@/components/ui/birthdate-picker";
-import { UpdateUser } from "@/actions/auth";
+import { updateUser } from "@/actions/auth";
 import { toast } from "sonner";
 import { Check, X } from "lucide-react";
 
@@ -36,7 +36,7 @@ export default function Profile({ user, setUser }: Props) {
 
   const onSubmit: SubmitHandler<FormData> = async (data) => {
     try {
-      const response = await UpdateUser(data.first_name, data.second_name, data.birth_date);
+      const response = await updateUser(data.first_name, data.second_name, data.birth_date);
 
       if (response == null) toast(t("form.updateError"), { icon: <X size={16} /> })
       else {

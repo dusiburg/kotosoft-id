@@ -6,7 +6,7 @@ import type { Position } from "@/types"
 import { Item, ItemContent, ItemDescription, ItemTitle } from "@/components/ui/item"
 import { Badge } from "@/components/ui/badge"
 import { Spinner } from "@/components/ui/spinner"
-import { getMyPositions } from "@/actions/positions"
+import { fetchMyPositions } from "@/actions/positions"
 
 export default function Positions() {
   const t = useTranslations("MePage.items.positions")
@@ -16,7 +16,7 @@ export default function Positions() {
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    getMyPositions(locale)
+    fetchMyPositions(locale)
       .then(setPositions)
       .finally(() => setLoading(false))
   }, [locale])

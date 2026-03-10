@@ -70,31 +70,104 @@
           },
           "required": "Questo campo è obbligatorio",
           "save": "Salva",
-          "successfullyUpdated": "Il tuo profilo è aggiornato con successo!",
+          "successfullyUpdated": "Il tuo profilo è stato aggiornato con successo!",
           "updateError": "Si è verificato un errore durante l'aggiornamento. Riprova più tardi."
         }
       },
       "applications": {
         "title": "Applicazioni",
+        "subtitle": "Qui puoi vedere e revocare i consensi per le applicazioni connesse.",
         "authorized": "Autorizzato il",
         "revoke": "Revoca",
         "successfullyRevoked": "Accesso all'applicazione revocato con successo!",
         "revocationError": "Impossibile revocare l'accesso all'applicazione"
       },
       "positions": {
-        "title": "Posizioni",
-        "loading": "Caricamento delle posizioni…",
-        "empty": "Non hai ancora posizioni assegnate.",
-        "noDescription": "Nessuna descrizione",
-        "form": {
-          "title": "Gestione delle posizioni",
-          "code": "Codice posizione",
-          "name": "Nome",
-          "description": "Descrizione",
-          "save": "Salva",
-          "required": "Compila tutti i campi obbligatori",
-          "saved": "Posizione salvata con successo",
-          "saveError": "Impossibile salvare la posizione"
+        "title": "Posizioni"
+      },
+      "admin": {
+        "title": "Amministrazione",
+        "permissions": {
+          "title": "Permessi",
+          "subtitle": "I permessi possono essere assegnati alle posizioni per controllare l'accesso.",
+          "empty": "Non ci sono permessi",
+          "noDescription": "Senza descrizione",
+          "columns": {
+            "code": "Codice",
+            "description": "Descrizione",
+            "actions": "Azioni"
+          },
+          "actions": {
+            "edit": "Modifica",
+            "delete": "Elimina",
+            "create": "Crea permesso"
+          },
+          "create": {
+            "title": "Creazione del permesso",
+            "code": "Codice",
+            "description": "Descrizione",
+            "cancel": "Annulla",
+            "save": "Salva",
+            "codeRequired": "Il codice è obbligatorio",
+            "success": "Il permesso è stato creato con successo!",
+            "error": "Impossibile creare il permesso"
+          },
+          "edit": {
+            "title": "Modifica permesso",
+            "code": "Codice",
+            "description": "Descrizione",
+            "cancel": "Annulla",
+            "save": "Aggiorna",
+            "success": "Il permesso è stato aggiornato con successo!",
+            "error": "Impossibile aggiornare il permesso"
+          },
+          "delete": {
+            "success": "Il permesso è stato eliminato con successo!",
+            "error": "Impossibile eliminare il permesso"
+          }
+        },
+        "positions": {
+          "title": "Posizioni",
+          "subtitle": "Gestire le posizioni e assegnare i permessi per controllare l'accesso.",
+          "empty": "Non ci sono posizioni",
+          "noDescription": "Senza descrizione",
+          "columns": {
+            "code": "Codice",
+            "name": "Nome",
+            "description": "Descrizione",
+            "actions": "Azioni"
+          },
+          "actions": {
+            "edit": "Modifica",
+            "delete": "Elimina",
+            "create": "Crea posizione"
+          },
+          "create": {
+            "title": "Crea posizione",
+            "code": "Codice",
+            "name": "Nome",
+            "description": "Descrizione",
+            "cancel": "Annulla",
+            "save": "Salva",
+            "codeRequired": "Il codice è obbligatorio",
+            "nameRequired": "Il nome è obbligatorio",
+            "success": "La posizione è stata creata con successo!",
+            "error": "Impossibile creare la posizione"
+          },
+          "edit": {
+            "title": "Modifica posizione",
+            "code": "Codice",
+            "name": "Nome",
+            "description": "Descrizione",
+            "cancel": "Annulla",
+            "save": "Aggiorna",
+            "success": "La posizione è stata aggiornata con successo!",
+            "error": "Impossibile aggiornare la posizione"
+          },
+          "delete": {
+            "success": "La posizione è stata eliminata con successo!",
+            "error": "Impossibile eliminare la posizione"
+          }
         }
       },
       "logout": "Esci"
@@ -117,6 +190,12 @@
     "light": "Chiaro",
     "dark": "Scuro",
     "system": "Sistema"
+  },
+  "permissions": {
+    "positions": {
+      "manage": "Crea e modifica posizioni",
+      "assign": "Assegna posizioni agli utenti"
+    }
   },
   "errors": {
     "serverError": "Errore del server. Riprova più tardi.",

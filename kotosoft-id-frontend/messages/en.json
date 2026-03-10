@@ -38,7 +38,7 @@
     },
     "sex": {
       "title": "Sex",
-      "select": "Specify Your sex",
+      "select": "Specify your sex",
       "male": "Male",
       "female": "Female"
     },
@@ -66,7 +66,7 @@
           },
           "birthdate": {
             "title": "Date of birth",
-            "pick": "Select Your date of birth"
+            "pick": "Select your date of birth"
           },
           "required": "This field is required",
           "save": "Save",
@@ -76,40 +76,110 @@
       },
       "applications": {
         "title": "Applications",
+        "subtitle": "Here you can review and revoke concents for connected applications.",
         "authorized": "Autorized on",
         "revoke": "Revoke",
         "successfullyRevoked": "Access successfully revoked!",
         "revocationError": "Failed to revoke access"
       },
       "positions": {
-        "title": "Positions",
-        "loading": "Loading positions…",
-        "empty": "You don't have any positions yet.",
-        "noDescription": "No description",
-        "form": {
-          "title": "Manage positions",
-          "code": "Code",
-          "name": "Name",
-          "description": "Description",
-          "save": "Save",
-          "required": "Please fill in all required fields",
-          "saved": "Position saved successfully",
-          "saveError": "Failed to save position"
-        }
+        "title": "Positions"
       },
       "admin": {
-        "title": "Administration"
+        "title": "Administration",
+        "permissions": {
+          "title": "Permissions",
+          "subtitle": "Permissions can be assigned to positions to control access.",
+          "empty": "There're no permissions yet",
+          "noDescription": "No description",
+          "columns": {
+            "code": "Code",
+            "description": "Description",
+            "actions": "Actions"
+          },
+          "actions": {
+            "edit": "Edit",
+            "delete": "Delete",
+            "create": "Create permission"
+          },
+          "create": {
+            "title": "Create permission",
+            "code": "Code",
+            "description": "Description",
+            "cancel": "Cancel",
+            "save": "Save",
+            "codeRequired": "Code is required",
+            "success": "Permission successfully created!",
+            "error": "Failed to create permission"
+          },
+          "edit": {
+            "title": "Edit permission",
+            "code": "Code",
+            "description": "Description",
+            "cancel": "Cancel",
+            "save": "Update",
+            "success": "Permission successfully updated!",
+            "error": "Failed to update permission"
+          },
+          "delete": {
+            "success": "Permission successfully deleted!",
+            "error": "Failed to delete permission"
+          }
+        },
+        "positions": {
+          "title": "Positions",
+          "subtitle": "Manage positions and assign permissions to control access.",
+          "empty": "There're no positions yet",
+          "noDescription": "No description",
+          "columns": {
+            "code": "Code",
+            "name": "Name",
+            "description": "Description",
+            "actions": "Actions"
+          },
+          "actions": {
+            "edit": "Edit",
+            "delete": "Delete",
+            "create": "Create position"
+          },
+          "create": {
+            "title": "Create position",
+            "code": "Code",
+            "name": "Name",
+            "description": "Description",
+            "cancel": "Cancel",
+            "save": "Save",
+            "codeRequired": "Code is required",
+            "nameRequired": "Name is required",
+            "success": "Position successfully created!",
+            "error": "Failed to create position"
+          },
+          "edit": {
+            "title": "Edit position",
+            "code": "Code",
+            "name": "Name",
+            "description": "Description",
+            "cancel": "Cancel",
+            "save": "Update",
+            "success": "Position successfully updated!",
+            "error": "Failed to update position"
+          },
+          "delete": {
+            "success": "Position successfully deleted!",
+            "error": "Failed to delete position"
+          }
+        }
       },
       "logout": "Logout"
     }
   },
   "ConsentPage": {
     "title": "Access to {service}",
-    "subtitle": "{service} wants to access Your Kotosoft ID account to:",
-    "invalidSession": "This session is invalid. Please go back to Your application and try again.",
+    "subtitle": "{service} wants to access your Kotosoft ID account to:",
+    "invalidSession": "This session is invalid. Please go back to your application and try again.",
     "scopes": {
-      "profile:read": "See information of Your profile",
-      "profile:edit": "Edit information of Your profile"
+      "profile:read": "See information of your profile",
+      "profile:edit": "Edit information of your profile"
     },
     "allow": "Allow",
     "deny": "Deny",
@@ -120,6 +190,12 @@
     "light": "Light",
     "dark": "Dark",
     "system": "System"
+  },
+  "permissions": {
+    "positions": {
+      "manage": "Create and edit positions",
+      "assign": "Assign positions to users"
+    }
   },
   "errors": {
     "serverError": "Server error. Please try again later.",

@@ -37,15 +37,6 @@ func userIDFromContext(c *gin.Context) (uuid.UUID, bool) {
 	return id, ok
 }
 
-func isAdminFromContext(c *gin.Context) bool {
-	v, ok := c.Get("is_admin")
-	if !ok {
-		return false
-	}
-	b, ok := v.(bool)
-	return ok && b
-}
-
 func (h *PositionsHandler) GetMyPositions(c *gin.Context) {
 	userID, ok := userIDFromContext(c)
 	if !ok {
@@ -63,11 +54,6 @@ func (h *PositionsHandler) GetMyPositions(c *gin.Context) {
 }
 
 func (h *PositionsHandler) ListPositions(c *gin.Context) {
-	if !isAdminFromContext(c) {
-		c.Error(models.ErrForbidden)
-		return
-	}
-
 	positions, err := h.svc.GetAllPositions(c.Request.Context(), localeFromRequest(c))
 	if err != nil {
 		c.Error(models.ErrInternal)
@@ -84,11 +70,6 @@ type upsertPositionRequest struct {
 }
 
 func (h *PositionsHandler) UpsertPosition(c *gin.Context) {
-	if !isAdminFromContext(c) {
-		c.Error(models.ErrForbidden)
-		return
-	}
-
 	var req upsertPositionRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
 		c.Error(models.ErrBadRequest)
@@ -103,16 +84,38 @@ func (h *PositionsHandler) UpsertPosition(c *gin.Context) {
 	c.Status(http.StatusNoContent)
 }
 
+func (h *PositionsHandler) UpdatePosition(c *gin.Context) {
+	var req struct {
+		Name        string  `json:"name"        binding:"required"`
+		Description *string `json:"description"`
+	}
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.Error(models.ErrBadRequest)
+		return
+	}
+
+	if err := h.svc.UpsertPositionForLocale(c.Request.Context(), c.Param("code"), localeFromRequest(c), req.Name, req.Description); err != nil {
+		c.Error(models.ErrInternal)
+		return
+	}
+
+	c.Status(http.StatusNoContent)
+}
+
+func (h *PositionsHandler) DeletePosition(c *gin.Context) {
+	if err := h.svc.DeletePosition(c.Request.Context(), c.Param("code")); err != nil {
+		c.Error(err)
+		return
+	}
+
+	c.Status(http.StatusNoContent)
+}
+
 type permissionCodeRequest struct {
 	PermissionCode string `json:"permission_code" binding:"required"`
 }
 
 func (h *PositionsHandler) AddPermissionToPosition(c *gin.Context) {
-	if !isAdminFromContext(c) {
-		c.Error(models.ErrForbidden)
-		return
-	}
-
 	var req permissionCodeRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
 		c.Error(models.ErrBadRequest)
@@ -128,12 +131,7 @@ func (h *PositionsHandler) AddPermissionToPosition(c *gin.Context) {
 }
 
 func (h *PositionsHandler) RemovePermissionFromPosition(c *gin.Context) {
-	if !isAdminFromContext(c) {
-		c.Error(models.ErrForbidden)
-		return
-	}
-
-	if err := h.svc.RemovePermissionFromPosition(c.Request.Context(), c.Param("code"), c.Param("permCode")); err != nil {
+	if err := h.svc.RemovePermissionFromPosition(c.Request.Context(), c.Param("code"), c.Param("permissionCode")); err != nil {
 		c.Error(err)
 		return
 	}
@@ -142,11 +140,6 @@ func (h *PositionsHandler) RemovePermissionFromPosition(c *gin.Context) {
 }
 
 func (h *PositionsHandler) ListPermissions(c *gin.Context) {
-	if !isAdminFromContext(c) {
-		c.Error(models.ErrForbidden)
-		return
-	}
-
 	perms, err := h.svc.GetAllPermissions(c.Request.Context())
 	if err != nil {
 		c.Error(models.ErrInternal)
@@ -157,11 +150,6 @@ func (h *PositionsHandler) ListPermissions(c *gin.Context) {
 }
 
 func (h *PositionsHandler) AssignPosition(c *gin.Context) {
-	if !isAdminFromContext(c) {
-		c.Error(models.ErrForbidden)
-		return
-	}
-
 	adminID, ok := userIDFromContext(c)
 	if !ok {
 		c.Error(models.ErrUnauthorized)
@@ -189,11 +177,6 @@ func (h *PositionsHandler) AssignPosition(c *gin.Context) {
 }
 
 func (h *PositionsHandler) RevokePosition(c *gin.Context) {
-	if !isAdminFromContext(c) {
-		c.Error(models.ErrForbidden)
-		return
-	}
-
 	targetUserID, err := uuid.Parse(c.Param("userId"))
 	if err != nil {
 		c.Error(models.ErrBadRequest)
@@ -201,6 +184,50 @@ func (h *PositionsHandler) RevokePosition(c *gin.Context) {
 	}
 
 	if err := h.svc.RevokePosition(c.Request.Context(), targetUserID, c.Param("code")); err != nil {
+		c.Error(err)
+		return
+	}
+
+	c.Status(http.StatusNoContent)
+}
+
+func (h *PositionsHandler) CreatePermission(c *gin.Context) {
+	var req struct {
+		Code        string  `json:"code"        binding:"required"`
+		Description *string `json:"description"`
+	}
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.Error(models.ErrBadRequest)
+		return
+	}
+
+	if err := h.svc.CreatePermission(c.Request.Context(), req.Code, req.Description); err != nil {
+		c.Error(err)
+		return
+	}
+
+	c.Status(http.StatusNoContent)
+}
+
+func (h *PositionsHandler) UpdatePermission(c *gin.Context) {
+	var req struct {
+		Description *string `json:"description"`
+	}
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.Error(models.ErrBadRequest)
+		return
+	}
+
+	if err := h.svc.UpdatePermission(c.Request.Context(), c.Param("code"), req.Description); err != nil {
+		c.Error(err)
+		return
+	}
+
+	c.Status(http.StatusNoContent)
+}
+
+func (h *PositionsHandler) DeletePermission(c *gin.Context) {
+	if err := h.svc.DeletePermission(c.Request.Context(), c.Param("code")); err != nil {
 		c.Error(err)
 		return
 	}

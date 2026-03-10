@@ -22,6 +22,7 @@ func NewRouter(
 	limiter *services.RateLimiter,
 ) *gin.Engine {
 	r := gin.Default()
+	r.Use(middleware.LoggingMiddleware())
 	r.Use(errorMiddleware())
 
 	o := r.Group("/oauth")
@@ -57,15 +58,19 @@ func NewRouter(
 		me.DELETE("/consent/:clientId", authMiddleware(svc, repo, "profile:consent:delete"), consents.RevokeAppAccess)
 		me.GET("/positions", authMiddleware(svc, repo, "profile:read"), positions.GetMyPositions)
 
-		admin := api.Group("/admin", authMiddleware(svc, repo))
+		admin := api.Group("/admin", authMiddleware(svc, repo), middleware.AdminOnly())
 		{
 			admin.GET("/permissions", positions.ListPermissions)
+			admin.POST("/permissions", positions.CreatePermission)
+			admin.PUT("/permissions/:code", positions.UpdatePermission)
+			admin.DELETE("/permissions/:code", positions.DeletePermission)
 
 			admin.GET("/positions", positions.ListPositions)
 			admin.POST("/positions", positions.UpsertPosition)
-
+			admin.PUT("/positions/:code", positions.UpdatePosition)
+			admin.DELETE("/positions/:code", positions.DeletePosition)
 			admin.POST("/positions/:code/permissions", positions.AddPermissionToPosition)
-			admin.DELETE("/positions/:code/permissions/:permCode", positions.RemovePermissionFromPosition)
+			admin.DELETE("/positions/:code/permissions/:permissionCode", positions.RemovePermissionFromPosition)
 
 			admin.POST("/users/:userId/positions", positions.AssignPosition)
 			admin.DELETE("/users/:userId/positions/:code", positions.RevokePosition)

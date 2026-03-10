@@ -63,6 +63,11 @@ type PositionRepo interface {
 
 	UserHasPermission(ctx context.Context, userID uuid.UUID, permissionCode string) (bool, string, error)
 	GetUserPermissions(ctx context.Context, userID uuid.UUID) ([]models.Permission, error)
+
+	CreatePermission(ctx context.Context, code string, description *string) error
+	UpdatePermission(ctx context.Context, code string, description *string) error
+	DeletePositionByCode(ctx context.Context, code string) error
+	DeletePermission(ctx context.Context, code string) error
 }
 
 type TokenConfig struct {

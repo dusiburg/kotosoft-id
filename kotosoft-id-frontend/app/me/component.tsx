@@ -3,7 +3,7 @@
 import Header from "@/components/header";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useTranslations } from "next-intl";
-import type { Consent, User } from "@/types";
+import type { Consent, Permission, Position, User } from "@/types";
 import { AppWindowMacIcon, BriefcaseBusinessIcon, LogOutIcon, ShieldIcon, UserIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
@@ -16,25 +16,30 @@ import Admin from "./items/admin";
 interface Props {
   userData: User | null;
   consentsData: Consent[] | null;
+  permissionsData: Permission[] | null;
+  positionsData: Position[] | null;
 }
 
-export default function MeClient({ userData, consentsData }: Props) {
+export default function MeClient({ userData, consentsData, permissionsData, positionsData }: Props) {
   const t = useTranslations("MePage");
 
   const [user, setUser] = useState(userData);
-  const [consents, setConsents] = useState(consentsData)
+  const [consents, setConsents] = useState(consentsData);
+  const [permissions, setPermissions] = useState(permissionsData);
+  const [positions, setPositions] = useState(positionsData);
   const [selectedItem, setSelectedItem] = useState(0);
 
 
   const baseItems = [
     { name: t("items.profile.title"),      icon: <UserIcon />,            component: <Profile user={user} setUser={setUser} /> },
     { name: t("items.applications.title"), icon: <AppWindowMacIcon />,    component: <Applications consents={consents} setConsents={setConsents} /> },
-    { name: t("items.positions.title"),    icon: <BriefcaseBusinessIcon />, component: <Positions /> },
+    // { name: t("items.positions.title"),    icon: <BriefcaseBusinessIcon />, component: <Positions /> },
   ]
 
   const adminItem = user?.is_admin
-    ? [{ name: t("items.admin.title"), icon: <ShieldIcon />, component: <Admin /> }]
-    : []
+    ? [{ name: t("items.admin.title"), icon: <ShieldIcon />, component: <Admin permissions={permissions} setPermissions={setPermissions} positions={positions} setPositions={setPositions} /> }]
+    : [];
+
 
   const items = [...baseItems, ...adminItem]
   

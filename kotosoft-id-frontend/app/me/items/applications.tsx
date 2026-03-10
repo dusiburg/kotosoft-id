@@ -49,8 +49,10 @@ export default function Applications({ consents, setConsents }: Props) {
 
   return (
     <div className="w-full lg:max-w-sm flex flex-col gap-4">
-      <h1 className="text-xl">{t("title")}</h1>
-      
+      <div className="space-y-2">
+        <h1 className="text-xl">{t("title")}</h1>
+        <p className="text-sm text-muted-foreground">{t("subtitle")}</p>
+      </div>
       <div className="space-y-4">
         {list?.map((consent) => (
           <Item key={consent.client_id}>

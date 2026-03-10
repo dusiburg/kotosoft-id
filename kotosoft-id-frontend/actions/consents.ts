@@ -3,7 +3,7 @@
 import { Consent } from "@/types"
 import { cookies } from "next/headers"
 
-export async function getConsents() {
+export async function fetchConsents() {
   const store = await cookies()
   const accessToken = store.get("access_token")?.value
   
