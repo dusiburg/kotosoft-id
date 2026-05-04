@@ -18,7 +18,6 @@ interface Props {
 
 export default function Permissions({ permissions, setPermissions }: Props) {
   const t = useTranslations("MePage.items.admin.permissions")
-  const pt = useTranslations("permissions")
 
   function handleCreated(permission: Permission) {
     setPermissions((prev) => [...(prev || []), permission])
@@ -61,7 +60,7 @@ export default function Permissions({ permissions, setPermissions }: Props) {
           {permissions?.map((permission) => (
             <TableRow key={permission.code}>
               <TableCell className="font-mono">{permission.code}</TableCell>
-              <TableCell className="text-muted-foreground">{pt(`${permission.code}`)}</TableCell>
+              <TableCell className="text-muted-foreground">{permission.description || permission.name || permission.code}</TableCell>
               <TableCell className="text-right">
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>

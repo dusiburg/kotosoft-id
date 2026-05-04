@@ -83,7 +83,9 @@
         "revocationError": "Failed to revoke access"
       },
       "positions": {
-        "title": "Positions"
+        "title": "Positions",
+        "loading": "Loading positions...",
+        "empty": "No positions assigned"
       },
       "admin": {
         "title": "Administration",
@@ -167,7 +169,35 @@
           "delete": {
             "success": "Position successfully deleted!",
             "error": "Failed to delete position"
+          },
+          "permissions": {
+            "label": "Permissions",
+            "empty": "There are no permissions yet"
           }
+        },
+        "userPositions": {
+          "title": "User positions",
+          "subtitle": "Assign and revoke positions for users.",
+          "empty": "There're no users yet",
+          "noPositions": "No positions",
+          "columns": {
+            "user": "User",
+            "positions": "Positions",
+            "actions": "Actions"
+          },
+          "actions": {
+            "assign": "Assign",
+            "revoke": "Revoke"
+          },
+          "assign": {
+            "success": "Position assigned successfully!",
+            "error": "Failed to assign position"
+          },
+          "revoke": {
+            "success": "Position revoked successfully!",
+            "error": "Failed to revoke position"
+          },
+          "loadError": "Failed to load users"
         }
       },
       "logout": "Logout"
@@ -190,12 +220,6 @@
     "light": "Light",
     "dark": "Dark",
     "system": "System"
-  },
-  "permissions": {
-    "positions": {
-      "manage": "Create and edit positions",
-      "assign": "Assign positions to users"
-    }
   },
   "errors": {
     "serverError": "Server error. Please try again later.",

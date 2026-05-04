@@ -58,26 +58,93 @@ func NewRouter(
 		me.DELETE("/consent/:clientId", authMiddleware(svc, repo, "profile:consent:delete"), consents.RevokeAppAccess)
 		me.GET("/positions", authMiddleware(svc, repo, "profile:read"), positions.GetMyPositions)
 
-		admin := api.Group("/admin", authMiddleware(svc, repo), middleware.AdminOnly())
+		admin := api.Group("/admin", authMiddleware(svc, repo))
 		{
-			admin.GET("/permissions", positions.ListPermissions)
-			admin.POST("/permissions", positions.CreatePermission)
-			admin.PUT("/permissions/:code", positions.UpdatePermission)
-			admin.DELETE("/permissions/:code", positions.DeletePermission)
+			manage := admin.Group("", permissionMiddleware(svc, "positions.manage"))
+			{
+				manage.GET("/permissions", positions.ListPermissions)
+				manage.POST("/permissions", positions.CreatePermission)
+				manage.PUT("/permissions/:code", positions.UpdatePermission)
+				manage.DELETE("/permissions/:code", positions.DeletePermission)
 
-			admin.GET("/positions", positions.ListPositions)
-			admin.POST("/positions", positions.UpsertPosition)
-			admin.PUT("/positions/:code", positions.UpdatePosition)
-			admin.DELETE("/positions/:code", positions.DeletePosition)
-			admin.POST("/positions/:code/permissions", positions.AddPermissionToPosition)
-			admin.DELETE("/positions/:code/permissions/:permissionCode", positions.RemovePermissionFromPosition)
+				manage.GET("/positions", positions.ListPositions)
+				manage.POST("/positions", positions.UpsertPosition)
+				manage.PUT("/positions/:code", positions.UpdatePosition)
+				manage.DELETE("/positions/:code", positions.DeletePosition)
+				manage.POST("/positions/:code/permissions", positions.AddPermissionToPosition)
+				manage.DELETE("/positions/:code/permissions/:permissionCode", positions.RemovePermissionFromPosition)
+			}
 
-			admin.POST("/users/:userId/positions", positions.AssignPosition)
-			admin.DELETE("/users/:userId/positions/:code", positions.RevokePosition)
+			usersRead := admin.Group("", permissionAnyMiddleware(svc, "positions.assign", "positions.revoke"))
+			{
+				usersRead.GET("/users", positions.ListUsersWithPositions)
+			}
+
+			assign := admin.Group("", permissionMiddleware(svc, "positions.assign"))
+			{
+				assign.POST("/users/:userId/positions", positions.AssignPosition)
+			}
+
+			revoke := admin.Group("", permissionMiddleware(svc, "positions.revoke"))
+			{
+				revoke.DELETE("/users/:userId/positions/:code", positions.RevokePosition)
+			}
 		}
 	}
 
 	return r
+}
+
+func permissionAnyMiddleware(svc *services.Service, requiredPermissions ...string) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		userID, ok := UserIDFromContext(c)
+		if !ok {
+			c.Error(models.ErrUnauthorized)
+			c.Abort()
+			return
+		}
+
+		for _, permission := range requiredPermissions {
+			allowed, err := svc.UserHasPermission(c.Request.Context(), userID, permission)
+			if err != nil {
+				c.Error(models.ErrInternal)
+				c.Abort()
+				return
+			}
+			if allowed {
+				c.Next()
+				return
+			}
+		}
+
+		c.Error(models.ErrForbidden.WithMessage("Missing required permissions"))
+		c.Abort()
+	}
+}
+
+func permissionMiddleware(svc *services.Service, requiredPermission string) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		userID, ok := UserIDFromContext(c)
+		if !ok {
+			c.Error(models.ErrUnauthorized)
+			c.Abort()
+			return
+		}
+
+		allowed, err := svc.UserHasPermission(c.Request.Context(), userID, requiredPermission)
+		if err != nil {
+			c.Error(models.ErrInternal)
+			c.Abort()
+			return
+		}
+		if !allowed {
+			c.Error(models.ErrForbidden.WithMessage("Missing required permission: " + requiredPermission))
+			c.Abort()
+			return
+		}
+
+		c.Next()
+	}
 }
 
 func authMiddleware(svc *services.Service, repo *repositories.OAuthRepository, requiredScopes ...string) gin.HandlerFunc {

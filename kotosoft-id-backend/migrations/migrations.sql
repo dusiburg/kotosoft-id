@@ -132,10 +132,94 @@ CREATE TABLE IF NOT EXISTS public.permissions (
   created_at timestamptz NOT NULL DEFAULT now()
 );
 
+CREATE TABLE IF NOT EXISTS public.permission_translations (
+  permission_id uuid NOT NULL REFERENCES public.permissions(id) ON DELETE CASCADE,
+  locale text NOT NULL DEFAULT 'en',
+  name text NOT NULL,
+  description text,
+  PRIMARY KEY (permission_id, locale)
+);
+
+CREATE INDEX IF NOT EXISTS idx_permission_translations_permission_id
+ON public.permission_translations (permission_id);
+
+CREATE INDEX IF NOT EXISTS idx_permission_translations_locale
+ON public.permission_translations (locale);
+
 INSERT INTO public.permissions (code, description) VALUES
   ('positions.manage', 'Create and edit positions'),
-  ('positions.assign', 'Assign positions to users')
+  ('positions.assign', 'Assign positions to users'),
+  ('positions.revoke', 'Revoke positions from users')
 ON CONFLICT (code) DO NOTHING;
+
+INSERT INTO public.permission_translations (permission_id, locale, name, description)
+SELECT id, 'en', code, description FROM public.permissions
+ON CONFLICT (permission_id, locale) DO NOTHING;
+
+INSERT INTO public.permission_translations (permission_id, locale, name, description)
+SELECT id,
+       'ru',
+       CASE code
+         WHEN 'positions.manage' THEN 'Управление должностями'
+         WHEN 'positions.assign' THEN 'Назначение должностей'
+         WHEN 'positions.revoke' THEN 'Отзыв должностей'
+         ELSE code
+       END,
+       CASE code
+         WHEN 'positions.manage' THEN 'Создание и редактирование должностей'
+         WHEN 'positions.assign' THEN 'Назначение должностей пользователям'
+         WHEN 'positions.revoke' THEN 'Отзыв должностей у пользователей'
+         ELSE description
+       END
+FROM public.permissions
+ON CONFLICT (permission_id, locale) DO NOTHING;
+
+INSERT INTO public.permission_translations (permission_id, locale, name, description)
+SELECT id,
+       'it',
+       CASE code
+         WHEN 'positions.manage' THEN 'Gestione posizioni'
+         WHEN 'positions.assign' THEN 'Assegnazione posizioni'
+         WHEN 'positions.revoke' THEN 'Revoca posizioni'
+         ELSE code
+       END,
+       CASE code
+         WHEN 'positions.manage' THEN 'Creazione e modifica delle posizioni'
+         WHEN 'positions.assign' THEN 'Assegnazione delle posizioni agli utenti'
+         WHEN 'positions.revoke' THEN 'Revoca delle posizioni dagli utenti'
+         ELSE description
+       END
+FROM public.permissions
+ON CONFLICT (permission_id, locale) DO NOTHING;
+
+INSERT INTO public.positions (code)
+VALUES ('kotosoft_id_staff')
+ON CONFLICT (code) DO NOTHING;
+
+INSERT INTO public.position_translations (position_id, locale, name, description)
+SELECT id, 'en', 'Kotosoft ID Staff', 'Default staff position for Kotosoft ID operators'
+FROM public.positions
+WHERE code = 'kotosoft_id_staff'
+ON CONFLICT (position_id, locale) DO NOTHING;
+
+INSERT INTO public.position_translations (position_id, locale, name, description)
+SELECT id, 'ru', 'Сотрудник Kotosoft ID', 'Базовая должность сотрудника Kotosoft ID'
+FROM public.positions
+WHERE code = 'kotosoft_id_staff'
+ON CONFLICT (position_id, locale) DO NOTHING;
+
+INSERT INTO public.position_translations (position_id, locale, name, description)
+SELECT id, 'it', 'Operatore Kotosoft ID', 'Posizione predefinita per operatori Kotosoft ID'
+FROM public.positions
+WHERE code = 'kotosoft_id_staff'
+ON CONFLICT (position_id, locale) DO NOTHING;
+
+INSERT INTO public.position_permissions (position_id, permission_id)
+SELECT p.id, perm.id
+FROM public.positions p
+JOIN public.permissions perm ON perm.code IN ('positions.manage', 'positions.assign', 'positions.revoke')
+WHERE p.code = 'kotosoft_id_staff'
+ON CONFLICT (position_id, permission_id) DO NOTHING;
 
 CREATE TABLE IF NOT EXISTS public.position_permissions (
   position_id uuid NOT NULL REFERENCES public.positions(id) ON DELETE CASCADE,
@@ -200,3 +284,19 @@ CREATE TRIGGER positions_updated_at
 BEFORE UPDATE ON public.positions
 FOR EACH ROW
 EXECUTE FUNCTION public.set_updated_at();
+
+CREATE TABLE IF NOT EXISTS public.regions (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  code char(2) NOT NULL UNIQUE,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS public.region_translations (
+  region_id uuid NOT NULL REFERENCES public.regions(id) ON DELETE CASCADE,
+  locale text NOT NULL,
+  name text NOT NULL,
+  PRIMARY KEY (region_id, locale)
+);
+
+CREATE INDEX IF NOT EXISTS idx_region_translations_region_id
+ON public.region_translations (region_id);

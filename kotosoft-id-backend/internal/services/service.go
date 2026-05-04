@@ -26,6 +26,7 @@ type UserRepo interface {
 	GetUserByEmail(ctx context.Context, email string) (*models.User, error)
 	GetUserByID(ctx context.Context, id uuid.UUID) (*models.User, error)
 	IsUserExistsByEmail(ctx context.Context, email string) bool
+	CountUsers(ctx context.Context) (int, error)
 }
 
 type OAuthRepo interface {
@@ -47,25 +48,26 @@ type OAuthRepo interface {
 }
 
 type PositionRepo interface {
-	GetAllPermissions(ctx context.Context) ([]models.Permission, error)
+	GetAllPermissions(ctx context.Context, locale string) ([]models.Permission, error)
 	GetPermissionByCode(ctx context.Context, code string) (*models.Permission, error)
-	GetPositionPermissions(ctx context.Context, positionID uuid.UUID) ([]models.Permission, error)
+	GetPositionPermissions(ctx context.Context, positionID uuid.UUID, locale string) ([]models.Permission, error)
 	AddPermissionToPosition(ctx context.Context, positionID, permissionID uuid.UUID) error
 	RemovePermissionFromPosition(ctx context.Context, positionID, permissionID uuid.UUID) error
 
 	GetPositionByCode(ctx context.Context, code string) (*models.Position, error)
 	GetUserPositions(ctx context.Context, userID uuid.UUID, locale string) ([]models.PositionLocalized, error)
 	GetAllPositions(ctx context.Context, locale string) ([]models.PositionLocalized, error)
+	GetUsersWithPositions(ctx context.Context, locale string) ([]models.UserWithPositions, error)
 	UpsertPositionForLocale(ctx context.Context, code, locale, name string, description *string) error
 
-	AssignPosition(ctx context.Context, userID, positionID uuid.UUID, assignedBy *uuid.UUID, validFrom any, validTo *any) error
+	AssignPosition(ctx context.Context, userID, positionID uuid.UUID, assignedBy *uuid.UUID, validFrom time.Time, validTo *time.Time) error
 	RevokePosition(ctx context.Context, userID, positionID uuid.UUID) error
 
 	UserHasPermission(ctx context.Context, userID uuid.UUID, permissionCode string) (bool, string, error)
-	GetUserPermissions(ctx context.Context, userID uuid.UUID) ([]models.Permission, error)
+	GetUserPermissions(ctx context.Context, userID uuid.UUID, locale string) ([]models.Permission, error)
 
-	CreatePermission(ctx context.Context, code string, description *string) error
-	UpdatePermission(ctx context.Context, code string, description *string) error
+	CreatePermission(ctx context.Context, code, locale string, description *string) error
+	UpdatePermission(ctx context.Context, code, locale string, description *string) error
 	DeletePositionByCode(ctx context.Context, code string) error
 	DeletePermission(ctx context.Context, code string) error
 }

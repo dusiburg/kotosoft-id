@@ -31,7 +31,7 @@ func (s *Service) Register(ctx context.Context, input models.UserRegisterInput) 
 		return nil, models.ErrInternal
 	}
 
-	return s.users.CreateUser(ctx, models.User{
+	user, err := s.users.CreateUser(ctx, models.User{
 		Email:        input.Email,
 		PasswordHash: string(hash),
 		FirstName:    input.FirstName,
@@ -39,6 +39,23 @@ func (s *Service) Register(ctx context.Context, input models.UserRegisterInput) 
 		BirthDate:    input.BirthDate,
 		Sex:          input.Sex,
 	})
+	if err != nil {
+		return nil, err
+	}
+
+	count, err := s.users.CountUsers(ctx)
+	if err != nil {
+		return nil, models.ErrInternal
+	}
+	if count == 1 {
+		position, err := s.positions.GetPositionByCode(ctx, "kotosoft_id_staff")
+		if err == nil {
+			now := time.Now()
+			_ = s.positions.AssignPosition(ctx, user.ID, position.ID, nil, now, nil)
+		}
+	}
+
+	return user, nil
 }
 
 func (s *Service) ValidateAccessToken(ctx context.Context, token string) (*TokenInfo, error) {

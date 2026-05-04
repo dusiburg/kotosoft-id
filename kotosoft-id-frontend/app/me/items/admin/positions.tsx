@@ -9,14 +9,15 @@ import { Check, X } from "lucide-react";
 import { toast } from "sonner";
 import { PositionDialog } from "./dialogs/positionDialog";
 import { deletePosition } from "@/actions/positions";
-import type { Position } from "@/types";
+import type { Permission, Position } from "@/types";
 
 interface Props {
   positions: Position[] | null;
+  permissions: Permission[] | null;
   setPositions: React.Dispatch<React.SetStateAction<Position[] | null>>;
 }
 
-export default function Positions({ positions, setPositions }: Props) {
+export default function Positions({ positions, permissions, setPositions }: Props) {
   const t = useTranslations("MePage.items.admin.positions")
 
   function handleCreated(position: Position) {
@@ -77,6 +78,7 @@ export default function Positions({ positions, setPositions }: Props) {
                       position={position}
                       onSuccess={(updated) => handleUpdated(position.code, updated)}
                       trigger={<Button variant="ghost" size="sm" className="w-full px-2 justify-start">{t("actions.edit")}</Button>}
+                      allPermissions={permissions}
                     />
                     <DropdownMenuSeparator />
                     <DropdownMenuItem variant="destructive" onClick={() => handleDelete(position.code)}>{t("actions.delete")}</DropdownMenuItem>
@@ -91,6 +93,7 @@ export default function Positions({ positions, setPositions }: Props) {
         mode="create"
         onSuccess={handleCreated}
         trigger={<Button variant="outline" size="sm" className="w-full">{t("actions.create")}</Button>}
+        allPermissions={permissions}
       />
     </div>
   )

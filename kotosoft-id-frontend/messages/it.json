@@ -83,7 +83,9 @@
         "revocationError": "Impossibile revocare l'accesso all'applicazione"
       },
       "positions": {
-        "title": "Posizioni"
+        "title": "Posizioni",
+        "loading": "Caricamento posizioni...",
+        "empty": "Nessuna posizione assegnata"
       },
       "admin": {
         "title": "Amministrazione",
@@ -167,7 +169,35 @@
           "delete": {
             "success": "La posizione è stata eliminata con successo!",
             "error": "Impossibile eliminare la posizione"
+          },
+          "permissions": {
+            "label": "Permessi",
+            "empty": "Non ci sono permessi"
           }
+        },
+        "userPositions": {
+          "title": "Posizioni utenti",
+          "subtitle": "Assegna e revoca posizioni agli utenti.",
+          "empty": "Non ci sono utenti",
+          "noPositions": "Nessuna posizione",
+          "columns": {
+            "user": "Utente",
+            "positions": "Posizioni",
+            "actions": "Azioni"
+          },
+          "actions": {
+            "assign": "Assegna",
+            "revoke": "Revoca"
+          },
+          "assign": {
+            "success": "Posizione assegnata con successo!",
+            "error": "Impossibile assegnare la posizione"
+          },
+          "revoke": {
+            "success": "Posizione revocata con successo!",
+            "error": "Impossibile revocare la posizione"
+          },
+          "loadError": "Impossibile caricare gli utenti"
         }
       },
       "logout": "Esci"
@@ -190,12 +220,6 @@
     "light": "Chiaro",
     "dark": "Scuro",
     "system": "Sistema"
-  },
-  "permissions": {
-    "positions": {
-      "manage": "Crea e modifica posizioni",
-      "assign": "Assegna posizioni agli utenti"
-    }
   },
   "errors": {
     "serverError": "Errore del server. Riprova più tardi.",
