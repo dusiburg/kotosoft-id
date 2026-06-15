@@ -17,6 +17,7 @@ func NewRouter(
 	oauth *handlers.OAuthHandler,
 	consents *handlers.ConsentHandler,
 	positions *handlers.PositionsHandler,
+	citizenship *handlers.CitizenshipHandler,
 	svc *services.Service,
 	repo *repositories.OAuthRepository,
 	limiter *services.RateLimiter,
@@ -57,9 +58,13 @@ func NewRouter(
 		me.GET("/consents", authMiddleware(svc, repo, "profile:consent:read"), consents.GetUserConsents)
 		me.DELETE("/consent/:clientId", authMiddleware(svc, repo, "profile:consent:delete"), consents.RevokeAppAccess)
 		me.GET("/positions", authMiddleware(svc, repo, "profile:read"), positions.GetMyPositions)
+		me.GET("/citizenship", authMiddleware(svc, repo, "profile:read"), citizenship.GetCitizenshipApplicationByUserId)
+		me.POST("/citizenship", authMiddleware(svc, repo, "profile:edit"), citizenship.CreateCitizenshipApplication)
 
 		admin := api.Group("/admin", authMiddleware(svc, repo))
 		{
+			admin.PATCH("/citizenship/applications/:id", middleware.AdminOnly(), citizenship.ReviewCitizenshipApplication)
+
 			manage := admin.Group("", permissionMiddleware(svc, "positions.manage"))
 			{
 				manage.GET("/permissions", positions.ListPermissions)

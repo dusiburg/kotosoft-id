@@ -327,7 +327,6 @@ func (s *Service) issuePair(ctx context.Context, user *models.User, clientID uui
 		return nil, models.ErrInternal
 	}
 
-	// Track issued access tokens per user and client to support revocation.
 	_ = s.redis.SAdd(ctx, fmt.Sprintf("user_client_tokens:%s:%s", user.ID, clientID), accessToken).Err()
 
 	_, err = s.oauth.CreateRefreshToken(ctx, models.RefreshTokenRow{

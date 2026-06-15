@@ -1,5 +1,11 @@
 package models
 
+import (
+	"time"
+
+	"github.com/google/uuid"
+)
+
 type Region struct {
 	ID        uuid.UUID `db:"id"         json:"id"`
 	Code      string    `db:"code"        json:"code"`

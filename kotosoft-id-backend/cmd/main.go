@@ -36,6 +36,7 @@ func main() {
 	userRepo := repositories.NewUserRepository(postgres.Pool)
 	oauthRepo := repositories.NewOAuthRepository(postgres.Pool)
 	positionRepo := repositories.NewPositionRepository(postgres.Pool)
+	citizenshipRepo := repositories.NewCitizenshipRepository(postgres.Pool)
 
 	if err := seedClient(context.Background(), oauthRepo, cfg.Client); err != nil {
 		log.Fatalf("seed client: %v", err)
@@ -58,8 +59,10 @@ func main() {
 	oauthHandler := handlers.NewOAuthHandler(svc, cfg.Server.FrontendURL)
 	consentHandler := handlers.NewConsentHandler(svc)
 	positionsHandler := handlers.NewPositionsHandler(svc)
+	citizenshipSvc := services.NewCitizenshipService(citizenshipRepo)
+	citizenshipHandler := handlers.NewCitizenshipHandler(citizenshipSvc)
 
-	router := http.NewRouter(authHandler, oauthHandler, consentHandler, positionsHandler, svc, oauthRepo, limiter)
+	router := http.NewRouter(authHandler, oauthHandler, consentHandler, positionsHandler, citizenshipHandler, svc, oauthRepo, limiter)
 
 	log.Printf("starting server on %s", cfg.Server.Addr)
 	if err := router.Run(cfg.Server.Addr); err != nil {
