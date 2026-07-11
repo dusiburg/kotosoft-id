@@ -10,7 +10,7 @@ import (
 type OAuthClient struct {
 	ID           uuid.UUID       `db:"id" json:"id"`
 	ClientID     string          `db:"client_id" json:"client_id"`
-	ClientSecret string          `db:"client_secret" json:"client_secret"`
+	ClientSecret string          `db:"client_secret" json:"-"`
 	Name         string          `db:"name" json:"name"`
 	RedirectURIs json.RawMessage `db:"redirect_uris" json:"redirect_uris"`
 	GrantTypes   json.RawMessage `db:"grant_types" json:"grant_types"`

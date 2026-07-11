@@ -86,43 +86,24 @@ export interface FieldTemplate {
   generated?: boolean;
 }
 
-export interface DocumentType {
+type CitizenshipApplicationStatus = "pending" | "rejected" | "approved"
+
+export interface CitizenshipApplication {
   id: string;
-  code: string;
-  color: string;
-  fields: FieldTemplate[];
+  user_id: string;
+  status: CitizenshipApplicationStatus;
+  region_id: string;
+  reviewed_by?: string;
+  reviewed_at?: string;
+  reject_reason?: string;
+  created_at: string;
 }
 
-export type DocumentApplicationStatus = "pending" | "approved" | "rejected"
-
-export interface DocumentApplication {
+export interface Citizen {
   id: string;
-  userId: string;
-  documentTypeId: string;
-  documentType: DocumentType;
-  status: DocumentApplicationStatus;
-  reviewedBy?: string;
-  reviewedAt?: string;
-  rejectReason?: string;
-  data: Record<string, string>;
-  createdAt: string;
-  updatedAt: string;
-}
-
-export type DocumentStatus = "active" | "revoked"
-
-export interface Document {
-  id: string;
-  userId: string;
-  documentTypeId: string;
-  documentType: DocumentType;
-  applicationId: string;
+  user_id: string;
+  application_id: string;
   number: string;
-  issuedAt: string;
-  revokedAt?: string | null;
-  revokedBy?: string | null;
-  photo_url?: string | null;
-  data: Record<string, string>;
-  createdAt: string;
-  updatedAt: string;
+  issued_at: string;
+  region_id: string;
 }

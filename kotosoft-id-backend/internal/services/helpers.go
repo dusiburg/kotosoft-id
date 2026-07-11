@@ -88,10 +88,7 @@ func redirectURIMatches(redirectURIsJSON json.RawMessage, redirectURI string) bo
 }
 
 func verifyClientSecret(stored, provided string) bool {
-	if stored == "" {
-		return true
-	}
-	if provided == "" {
+	if stored == "" || provided == "" {
 		return false
 	}
 	if strings.HasPrefix(stored, "$2") {

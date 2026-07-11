@@ -34,10 +34,22 @@ func NewRouter(
 			middleware.RateLimit(limiter, services.LoginRateLimit, middleware.LoginKeyFn),
 			oauth.SessionLogin,
 		)
-		o.POST("/session/attach", oauth.SessionAttach)
-		o.POST("/session/approve", oauth.SessionApprove)
-		o.POST("/token", oauth.Token)
-		o.POST("/revoke", oauth.Revoke)
+		o.POST("/session/attach",
+			middleware.RateLimit(limiter, services.TokenRateLimit, middleware.IPKeyFn("session_attach")),
+			oauth.SessionAttach,
+		)
+		o.POST("/session/approve",
+			middleware.RateLimit(limiter, services.TokenRateLimit, middleware.IPKeyFn("session_approve")),
+			oauth.SessionApprove,
+		)
+		o.POST("/token",
+			middleware.RateLimit(limiter, services.TokenRateLimit, middleware.TokenKeyFn),
+			oauth.Token,
+		)
+		o.POST("/revoke",
+			middleware.RateLimit(limiter, services.RevokeRateLimit, middleware.RevokeKeyFn),
+			oauth.Revoke,
+		)
 
 		o.POST("/introspect", positions.Introspect)
 	}
@@ -49,7 +61,10 @@ func NewRouter(
 			middleware.RateLimit(limiter, services.RegisterRateLimit, middleware.IPKeyFn("register")),
 			auth.Register,
 		)
-		a.POST("/refresh", auth.Refresh)
+		a.POST("/refresh",
+			middleware.RateLimit(limiter, services.RefreshRateLimit, middleware.RefreshKeyFn),
+			auth.Refresh,
+		)
 
 		me := api.Group("/me")
 		me.GET("", authMiddleware(svc, repo, "profile:read"), auth.Profile)

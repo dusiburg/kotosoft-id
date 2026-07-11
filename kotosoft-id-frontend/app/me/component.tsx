@@ -3,7 +3,7 @@
 import Header from "@/components/header";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useLocale, useTranslations } from "next-intl";
-import type { AdminUser, Consent, Document, Permission, Position, User } from "@/types";
+import type { AdminUser, Citizen, Consent, Permission, Position, User } from "@/types";
 import { AppWindowMacIcon, BriefcaseBusinessIcon, FileUserIcon, LogOutIcon, ShieldIcon, UserIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -13,11 +13,9 @@ import Profile from "./items/profile";
 import Applications from "./items/applications";
 import Positions from "./items/positions";
 import Admin from "./items/admin";
-import Documents from "./items/documents";
 
 interface Props {
   userData: User | null;
-  documentsData: Document[] | null;
   consentsData: Consent[] | null;
   permissionsData: Permission[] | null;
   positionsData: Position[] | null;
@@ -30,7 +28,6 @@ interface Props {
 
 export default function MeClient({
   userData,
-  documentsData,
   consentsData,
   permissionsData,
   positionsData,
@@ -45,7 +42,6 @@ export default function MeClient({
   const hydratedRef = useRef(false)
 
   const [user, setUser] = useState(userData);
-  const [documents, setDocuments] = useState(documentsData);
   const [consents, setConsents] = useState(consentsData);
   const [permissions, setPermissions] = useState(permissionsData);
   const [positions, setPositions] = useState(positionsData);
@@ -55,7 +51,6 @@ export default function MeClient({
 
   const baseItems = useMemo(() => [
     { name: t("items.profile.title"),      icon: <UserIcon />,              component: <Profile user={user} setUser={setUser} /> },
-    { name: "Documents",                   icon: <FileUserIcon/>,           component: <Documents documents={documents} /> },
     { name: t("items.applications.title"), icon: <AppWindowMacIcon />,      component: <Applications consents={consents} setConsents={setConsents} /> },
     { name: t("items.positions.title"),    icon: <BriefcaseBusinessIcon />, component: <Positions /> },
   ], [t, user, consents])

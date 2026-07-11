@@ -268,7 +268,9 @@ func (s *Service) RevokeToken(ctx context.Context, auth ClientAuth, rawToken str
 		return nil
 	}
 
-	_ = s.oauth.DeleteRefreshTokenByID(ctx, row.ID)
+	if err := s.oauth.DeleteRefreshTokenByID(ctx, row.ID); err != nil {
+		return models.ErrInternal
+	}
 	return nil
 }
 
