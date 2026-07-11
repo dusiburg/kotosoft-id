@@ -16,4 +16,4 @@ RUN npm prune --omit=dev
 EXPOSE 80
 CMD ["npm", "start", "--", "-p", "3000", "-H", "0.0.0.0"]
 HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
-  CMD wget -q --spider http://localhost:80/ || exit 1
+  CMD wget -q --spider http://localhost:3000/ || exit 1

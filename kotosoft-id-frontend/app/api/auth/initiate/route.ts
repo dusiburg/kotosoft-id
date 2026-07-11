@@ -22,5 +22,5 @@ export async function GET() {
     state,
   });
 
-  redirect(`${process.env.KOTOSOFT_ID_API_URL}/oauth/authorize?${params.toString()}`);
+  redirect(`${process.env.KOTOSOFT_ID_API_PUBLIC_URL}/oauth/authorize?${params.toString()}`);
 }
