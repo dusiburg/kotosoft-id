@@ -22,6 +22,8 @@ steps:
     volumes:
       - name: dockersock
         path: /var/run/docker.sock
+      - name: appdir
+        path: /opt/app
     commands:
       - docker build
           -t localhost:5000/kotosoft_id_backend:latest
