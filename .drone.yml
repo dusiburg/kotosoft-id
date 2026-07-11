@@ -51,6 +51,8 @@ steps:
     environment:
       FRONTEND_URL:
         from_secret: FRONTEND_URL
+      BACKEND_URL:
+        from_secret: BACKEND_URL
       POSTGRES_URL:
         from_secret: POSTGRES_URL
       REDIS_URL:
