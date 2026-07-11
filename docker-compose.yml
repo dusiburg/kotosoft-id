@@ -30,7 +30,7 @@ services:
     restart: unless-stopped
     environment:
       PUBLIC_URL: ${FRONTEND_URL}
-      KOTOSOFT_ID_API_URL: http://kotosoft_id_backend:8080
+      KOTOSOFT_ID_API_URL: ${BACKEND_URL}
       CLIENT_ID: ${CLIENT_ID}
       CLIENT_SECRET: ${CLIENT_SECRET}
       VIRTUAL_HOST: ${DOMAIN}
