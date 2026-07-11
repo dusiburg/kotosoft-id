@@ -2,7 +2,7 @@
   "ChangeLanguage": "Cambia lingua",
   "LoginPage": {
     "title": "Benvenuto in Kotosoft ID",
-    "subtitle": "Il sistema ID unificato di Kotosoft",
+    "subtitle": "Il sistema ID unificato d'Europa",
     "email": {
       "title": "Email",
       "invalid": "Inserisci un indirizzo email valido"
@@ -17,7 +17,7 @@
   },
   "RegisterPage": {
     "title": "Registrati a Kotosoft ID",
-    "subtitle": "Crea un account nel sistema ID unificato di Kotosoft",
+    "subtitle": "Crea un account nel sistema ID unificato d'Europa",
     "email": {
       "title": "Email",
       "invalid": "Inserisci un indirizzo email valido"

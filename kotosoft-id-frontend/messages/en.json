@@ -2,7 +2,7 @@
   "ChangeLanguage": "Change language",
   "LoginPage": {
     "title": "Welcome to Kotosoft ID",
-    "subtitle": "Unified ID system of Dusiburg",
+    "subtitle": "Unified ID system of Europe",
     "email": {
       "title": "Email",
       "invalid": "Please enter a correct email"
@@ -17,7 +17,7 @@
   },
   "RegisterPage":{
     "title": "Sign up in Kotosoft ID",
-    "subtitle": "Create an account in the unified ID system of Dusiburg",
+    "subtitle": "Create an account in the unified ID system of Europe",
     "email": {
       "title": "Email",
       "invalid": "Please enter a correct email"
