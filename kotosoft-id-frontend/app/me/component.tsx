@@ -3,8 +3,8 @@
 import Header from "@/components/header";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useLocale, useTranslations } from "next-intl";
-import type { AdminUser, Citizen, Consent, Permission, Position, User } from "@/types";
-import { AppWindowMacIcon, BriefcaseBusinessIcon, FileUserIcon, LogOutIcon, ShieldIcon, UserIcon } from "lucide-react";
+import type { AdminUser, Consent, Permission, Position, User } from "@/types";
+import { AppWindowMacIcon, BriefcaseBusinessIcon, LogOutIcon, ShieldIcon, UserIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Logout } from "@/actions/auth";

@@ -92,7 +92,7 @@ export async function SessionLogin(
 
     if (data.redirect_url) return { success: true, redirectURL: data.redirect_url };
     return { success: true };
-  } catch (error) {
+  } catch {
     return { success: false, message: t("serverError") };
   }
 }

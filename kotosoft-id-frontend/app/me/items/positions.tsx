@@ -21,7 +21,6 @@ export default function Positions() {
   useEffect(() => {
     if (positionsCache[locale]) return
 
-    setLoading(true)
     fetchMyPositions(locale)
       .then((data) => {
         positionsCache[locale] = data

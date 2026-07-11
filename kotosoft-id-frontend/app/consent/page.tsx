@@ -32,7 +32,7 @@ export default function ConsentPage() {
         setSession(data);
       })
       .catch(() => setError(t("invalidSession")));
-  }, []);
+  }, [sessionToken, t]);
 
   const handleDecision = async (allow: boolean) => {
     setIsSubmitting(true);
