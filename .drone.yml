@@ -75,10 +75,10 @@ steps:
         from_secret: LETSENCRYPT_EMAIL
     commands:
       - apk add --no-cache docker-cli-compose
-      - cp docker-compose.yml /opt/app/docker-compose.yml
-      - cd /opt/app
-      - docker compose pull
-      - docker compose up -d --remove-orphans
+      - cp docker-compose.yml /opt/drone/kotosoft-id/docker-compose.yml
+      - cd /opt/drone/kotosoft-id
+      - docker compose -p kotosoft pull
+      - docker compose -p kotosoft up -d --remove-orphans
 
 volumes:
   - name: dockersock
