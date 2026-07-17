@@ -26,10 +26,10 @@ steps:
         path: /opt/app
     commands:
       - docker build
-          -t localhost:5000/kotosoft_id_backend:latest
+          -t 172.17.0.1:5000/kotosoft_id_backend:latest
           -f kotosoft-id-backend/Dockerfile
           kotosoft-id-backend
-      - docker push localhost:5000/kotosoft_id_backend:latest
+      - docker push 172.17.0.1:5000/kotosoft_id_backend:latest
 
   - name: build and push frontend
     image: docker:24
@@ -38,10 +38,10 @@ steps:
         path: /var/run/docker.sock
     commands:
       - docker build
-          -t localhost:5000/kotosoft_id_frontend:latest
+          -t 172.17.0.1:5000/kotosoft_id_frontend:latest
           -f kotosoft-id-frontend/Dockerfile
           kotosoft-id-frontend
-      - docker push localhost:5000/kotosoft_id_frontend:latest
+      - docker push 172.17.0.1:5000/kotosoft_id_frontend:latest
 
   - name: deploy
     image: docker:24
