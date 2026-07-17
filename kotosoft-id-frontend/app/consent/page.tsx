@@ -36,16 +36,12 @@ export default function ConsentPage() {
 
   const handleDecision = async (allow: boolean) => {
     setIsSubmitting(true);
-    if (allow) {
-      const result = await Approve(sessionToken, allow);
-      if (result) {
-        window.location.href = result;
-      } else {
-        setError(t("invalidSession"));
-        setIsSubmitting(false);
-      }
+    const result = await Approve(sessionToken, allow);
+    if (result) {
+      window.location.href = result;
     } else {
-      window.location.href = session?.redirect_uri || "/";
+      setError(t("invalidSession"));
+      setIsSubmitting(false);
     }
   };
 

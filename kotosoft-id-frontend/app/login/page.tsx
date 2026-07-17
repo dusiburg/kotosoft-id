@@ -35,7 +35,11 @@ export default function LoginPage() {
 
   useEffect(() => {
     if (redirectTo) {
-      router.push(redirectTo);
+      if (redirectTo.startsWith("http")) {
+        window.location.href = redirectTo;
+      } else {
+        router.push(redirectTo);
+      }
     }
   }, [redirectTo, router]);
 

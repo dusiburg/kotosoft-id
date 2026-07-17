@@ -1,6 +1,6 @@
 services:
   kotosoft_id_backend:
-    image: localhost:5000/kotosoft_id_backend:latest
+    image: 172.17.0.1:5000/kotosoft_id_backend:latest
     restart: unless-stopped
     environment:
       SERVER_ADDR: ":8080"
@@ -26,7 +26,7 @@ services:
       - eu_net
 
   kotosoft_id_frontend:
-    image: localhost:5000/kotosoft_id_frontend:latest
+    image: 172.17.0.1:5000/kotosoft_id_frontend:latest
     restart: unless-stopped
     environment:
       PUBLIC_URL: ${FRONTEND_URL}
