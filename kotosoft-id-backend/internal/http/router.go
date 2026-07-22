@@ -57,10 +57,7 @@ func NewRouter(
 	api := r.Group("/api/v1")
 	{
 		a := api.Group("/auth")
-		a.POST("/register",
-			middleware.RateLimit(limiter, services.RegisterRateLimit, middleware.IPKeyFn("register")),
-			auth.Register,
-		)
+		a.POST("/register", auth.Register)
 		a.POST("/refresh",
 			middleware.RateLimit(limiter, services.RefreshRateLimit, middleware.RefreshKeyFn),
 			auth.Refresh,
