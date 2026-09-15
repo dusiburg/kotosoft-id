@@ -43,18 +43,6 @@ func (s *Service) Register(ctx context.Context, input models.UserRegisterInput) 
 		return nil, err
 	}
 
-	count, err := s.users.CountUsers(ctx)
-	if err != nil {
-		return nil, models.ErrInternal
-	}
-	if count == 1 {
-		position, err := s.positions.GetPositionByCode(ctx, "kotosoft_id_staff")
-		if err == nil {
-			now := time.Now()
-			_ = s.positions.AssignPosition(ctx, user.ID, position.ID, nil, now, nil)
-		}
-	}
-
 	return user, nil
 }
 

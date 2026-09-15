@@ -32,6 +32,11 @@ type UserRepo interface {
 type OAuthRepo interface {
 	GetOAuthClientByClientID(ctx context.Context, clientID string) (*models.OAuthClient, error)
 	GetOAuthClientByID(ctx context.Context, id uuid.UUID) (*models.OAuthClient, error)
+	CreateOAuthClient(ctx context.Context, client models.OAuthClient) (*models.OAuthClient, error)
+	ListOAuthClients(ctx context.Context) ([]models.OAuthClient, error)
+	GetOAuthClientByIDAdmin(ctx context.Context, id uuid.UUID) (*models.OAuthClient, error)
+	UpdateOAuthClient(ctx context.Context, client models.OAuthClient) (*models.OAuthClient, error)
+	DeactivateOAuthClient(ctx context.Context, id uuid.UUID) error
 	CreateAuthorizationCode(ctx context.Context, row models.AuthorizationCodeRow) (*models.AuthorizationCodeRow, error)
 	GetAuthorizationCodeByHash(ctx context.Context, codeHash string) (*models.AuthorizationCodeRow, error)
 	ConsumeAuthorizationCodeByID(ctx context.Context, id uuid.UUID) error
@@ -47,31 +52,6 @@ type OAuthRepo interface {
 	UpsertClient(ctx context.Context, client models.OAuthClient) error
 }
 
-type PositionRepo interface {
-	GetAllPermissions(ctx context.Context, locale string) ([]models.Permission, error)
-	GetPermissionByCode(ctx context.Context, code string) (*models.Permission, error)
-	GetPositionPermissions(ctx context.Context, positionID uuid.UUID, locale string) ([]models.Permission, error)
-	AddPermissionToPosition(ctx context.Context, positionID, permissionID uuid.UUID) error
-	RemovePermissionFromPosition(ctx context.Context, positionID, permissionID uuid.UUID) error
-
-	GetPositionByCode(ctx context.Context, code string) (*models.Position, error)
-	GetUserPositions(ctx context.Context, userID uuid.UUID, locale string) ([]models.PositionLocalized, error)
-	GetAllPositions(ctx context.Context, locale string) ([]models.PositionLocalized, error)
-	GetUsersWithPositions(ctx context.Context, locale string) ([]models.UserWithPositions, error)
-	UpsertPositionForLocale(ctx context.Context, code, locale, name string, description *string) error
-
-	AssignPosition(ctx context.Context, userID, positionID uuid.UUID, assignedBy *uuid.UUID, validFrom time.Time, validTo *time.Time) error
-	RevokePosition(ctx context.Context, userID, positionID uuid.UUID) error
-
-	UserHasPermission(ctx context.Context, userID uuid.UUID, permissionCode string) (bool, string, error)
-	GetUserPermissions(ctx context.Context, userID uuid.UUID, locale string) ([]models.Permission, error)
-
-	CreatePermission(ctx context.Context, code, locale string, description *string) error
-	UpdatePermission(ctx context.Context, code, locale string, description *string) error
-	DeletePositionByCode(ctx context.Context, code string) error
-	DeletePermission(ctx context.Context, code string) error
-}
-
 type TokenConfig struct {
 	AccessTTL  time.Duration
 	RefreshTTL time.Duration
@@ -83,26 +63,23 @@ type ClientAuth struct {
 }
 
 type Service struct {
-	users     UserRepo
-	oauth     OAuthRepo
-	positions PositionRepo
-	redis     *redis.Client
-	tokens    TokenConfig
+	users  UserRepo
+	oauth  OAuthRepo
+	redis  *redis.Client
+	tokens TokenConfig
 }
 
 func New(
 	users UserRepo,
 	oauth OAuthRepo,
-	positions PositionRepo,
 	rdb *redis.Client,
 	tokenCfg TokenConfig,
 ) *Service {
 	return &Service{
-		users:     users,
-		oauth:     oauth,
-		positions: positions,
-		redis:     rdb,
-		tokens:    tokenCfg,
+		users:  users,
+		oauth:  oauth,
+		redis:  rdb,
+		tokens: tokenCfg,
 	}
 }
 

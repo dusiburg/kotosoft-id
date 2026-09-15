@@ -74,130 +74,61 @@
           "updateError": "An error occurred during the update. Please try again later."
         }
       },
-      "applications": {
-        "title": "Applications",
+      "consents": {
+        "title": "Consents",
         "subtitle": "Here you can review and revoke concents for connected applications.",
         "authorized": "Autorized on",
         "revoke": "Revoke",
         "successfullyRevoked": "Access successfully revoked!",
         "revocationError": "Failed to revoke access"
       },
-      "positions": {
-        "title": "Positions",
-        "loading": "Loading positions...",
-        "empty": "No positions assigned"
-      },
-      "admin": {
-        "title": "Administration",
-        "permissions": {
-          "title": "Permissions",
-          "subtitle": "Permissions can be assigned to positions to control access.",
-          "empty": "There're no permissions yet",
-          "noDescription": "No description",
-          "columns": {
-            "code": "Code",
-            "description": "Description",
-            "actions": "Actions"
-          },
-          "actions": {
-            "edit": "Edit",
-            "delete": "Delete",
-            "create": "Create permission"
-          },
-          "create": {
-            "title": "Create permission",
-            "code": "Code",
-            "description": "Description",
-            "cancel": "Cancel",
-            "save": "Save",
-            "codeRequired": "Code is required",
-            "success": "Permission successfully created!",
-            "error": "Failed to create permission"
-          },
-          "edit": {
-            "title": "Edit permission",
-            "code": "Code",
-            "description": "Description",
-            "cancel": "Cancel",
-            "save": "Update",
-            "success": "Permission successfully updated!",
-            "error": "Failed to update permission"
-          },
-          "delete": {
-            "success": "Permission successfully deleted!",
-            "error": "Failed to delete permission"
-          }
+      "applications": {
+        "title": "Applications",
+        "subtitle": "Here you can connect your own applications to Kotosoft ID to provide your users an easy way to authorize.",
+        "table": {
+          "client": "Client",
+          "redirectURIs": "Redirect URIs",
+          "scopes": "Scopes",
+          "status": "Status",
+          "active": "Active",
+          "disabled": "Disabled",
+          "disable": "Disable this appplication",
+          "edit": "Edit this application"
         },
-        "positions": {
-          "title": "Positions",
-          "subtitle": "Manage positions and assign permissions to control access.",
-          "empty": "There're no positions yet",
-          "noDescription": "No description",
-          "columns": {
-            "code": "Code",
-            "name": "Name",
-            "description": "Description",
-            "actions": "Actions"
+        "noApplications": "You don't have any connected applications yet",
+        "dialog": {
+          "trigger": "Connect application",
+          "title": "Connect a new application",
+          "subtitle": "Enter the details of your application to connect it.",
+          "required": "This field is required",
+          "name": {
+            "title": "Application name",
+            "minLength": "Name must be at least 2 characters",
+            "maxLength": "Name must be at most 128 characters"
           },
-          "actions": {
-            "edit": "Edit",
-            "delete": "Delete",
-            "create": "Create position"
+          "editTitle": "Edit application",
+          "editSubtitle": "Update your application's details.",
+          "editSubmit": "Save changes",
+          "redirectUris": {
+            "title": "Redirect URIs",
+            "placeholder": "https://example.com/callback",
+            "add": "Add another URI",
+            "invalid": "Must be a valid URL starting with http:// or https://"
           },
-          "create": {
-            "title": "Create position",
-            "code": "Code",
-            "name": "Name",
-            "description": "Description",
-            "cancel": "Cancel",
-            "save": "Save",
-            "codeRequired": "Code is required",
-            "nameRequired": "Name is required",
-            "success": "Position successfully created!",
-            "error": "Failed to create position"
+          "scopes": {
+            "title": "Scopes",
+            "profile:read": "Read profile",
+            "profile:edit": "Edit profile"
           },
-          "edit": {
-            "title": "Edit position",
-            "code": "Code",
-            "name": "Name",
-            "description": "Description",
-            "cancel": "Cancel",
-            "save": "Update",
-            "success": "Position successfully updated!",
-            "error": "Failed to update position"
-          },
-          "delete": {
-            "success": "Position successfully deleted!",
-            "error": "Failed to delete position"
-          },
-          "permissions": {
-            "label": "Permissions",
-            "empty": "There are no permissions yet"
+          "submit": "Connect application",
+          "secretReveal": {
+            "title": "Save your client secret",
+            "subtitle": "This is the only time your client secret will be shown. Copy it now and store it somewhere safe.",
+            "clientId": "Client ID",
+            "clientSecret": "Client secret",
+            "warning": "You won't be able to see this secret again. If you lose it, you'll need to regenerate it.",
+            "confirm": "I've saved it"
           }
-        },
-        "userPositions": {
-          "title": "User positions",
-          "subtitle": "Assign and revoke positions for users.",
-          "empty": "There're no users yet",
-          "noPositions": "No positions",
-          "columns": {
-            "user": "User",
-            "positions": "Positions",
-            "actions": "Actions"
-          },
-          "actions": {
-            "assign": "Assign",
-            "revoke": "Revoke"
-          },
-          "assign": {
-            "success": "Position assigned successfully!",
-            "error": "Failed to assign position"
-          },
-          "revoke": {
-            "success": "Position revoked successfully!",
-            "error": "Failed to revoke position"
-          },
-          "loadError": "Failed to load users"
         }
       },
       "logout": "Logout"

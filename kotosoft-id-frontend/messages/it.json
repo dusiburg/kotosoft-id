@@ -74,130 +74,61 @@
           "updateError": "Si è verificato un errore durante l'aggiornamento. Riprova più tardi."
         }
       },
-      "applications": {
-        "title": "Applicazioni",
+      "consents": {
+        "title": "Consensi",
         "subtitle": "Qui puoi vedere e revocare i consensi per le applicazioni connesse.",
         "authorized": "Autorizzato il",
         "revoke": "Revoca",
         "successfullyRevoked": "Accesso all'applicazione revocato con successo!",
         "revocationError": "Impossibile revocare l'accesso all'applicazione"
       },
-      "positions": {
-        "title": "Posizioni",
-        "loading": "Caricamento posizioni...",
-        "empty": "Nessuna posizione assegnata"
-      },
-      "admin": {
-        "title": "Amministrazione",
-        "permissions": {
-          "title": "Permessi",
-          "subtitle": "I permessi possono essere assegnati alle posizioni per controllare l'accesso.",
-          "empty": "Non ci sono permessi",
-          "noDescription": "Senza descrizione",
-          "columns": {
-            "code": "Codice",
-            "description": "Descrizione",
-            "actions": "Azioni"
-          },
-          "actions": {
-            "edit": "Modifica",
-            "delete": "Elimina",
-            "create": "Crea permesso"
-          },
-          "create": {
-            "title": "Creazione del permesso",
-            "code": "Codice",
-            "description": "Descrizione",
-            "cancel": "Annulla",
-            "save": "Salva",
-            "codeRequired": "Il codice è obbligatorio",
-            "success": "Il permesso è stato creato con successo!",
-            "error": "Impossibile creare il permesso"
-          },
-          "edit": {
-            "title": "Modifica permesso",
-            "code": "Codice",
-            "description": "Descrizione",
-            "cancel": "Annulla",
-            "save": "Aggiorna",
-            "success": "Il permesso è stato aggiornato con successo!",
-            "error": "Impossibile aggiornare il permesso"
-          },
-          "delete": {
-            "success": "Il permesso è stato eliminato con successo!",
-            "error": "Impossibile eliminare il permesso"
-          }
+      "applications": {
+        "title": "Applicazioni",
+        "subtitle": "Qui puoi collegare le tue applicazioni a Kotosoft ID per offrire ai tuoi utenti un modo semplice per autenticarsi.",
+        "table": {
+          "client": "Client",
+          "redirectURIs": "Redirect URIs",
+          "scopes": "Ambiti di accesso",
+          "status": "Stato",
+          "active": "Attivo",
+          "disabled": "Disabilitato",
+          "disable": "Disabilita applicazione",
+          "edit": "Modifica applicazione"
         },
-        "positions": {
-          "title": "Posizioni",
-          "subtitle": "Gestire le posizioni e assegnare i permessi per controllare l'accesso.",
-          "empty": "Non ci sono posizioni",
-          "noDescription": "Senza descrizione",
-          "columns": {
-            "code": "Codice",
-            "name": "Nome",
-            "description": "Descrizione",
-            "actions": "Azioni"
+        "noApplications": "Non hai ancora applicazioni collegate",
+        "dialog": {
+          "trigger": "Collega applicazione",
+          "title": "Collega una nuova applicazione",
+          "subtitle": "Inserisci i dati della tua applicazione per collegarla.",
+          "required": "Questo campo è obbligatorio",
+          "name": {
+            "title": "Nome dell'applicazione",
+            "minLength": "Il nome deve contenere almeno 2 caratteri",
+            "maxLength": "Il nome deve contenere al massimo 128 caratteri"
           },
-          "actions": {
-            "edit": "Modifica",
-            "delete": "Elimina",
-            "create": "Crea posizione"
+          "editTitle": "Modifica applicazione",
+          "editSubtitle": "Modifica i dati della tua applicazione.",
+          "editSubmit": "Salva modifiche",
+          "redirectUris": {
+            "title": "URI di reindirizzamento",
+            "placeholder": "https://example.com/callback",
+            "add": "Aggiungi un altro URI",
+            "invalid": "Deve essere un URL valido che inizi con http:// o https://"
           },
-          "create": {
-            "title": "Crea posizione",
-            "code": "Codice",
-            "name": "Nome",
-            "description": "Descrizione",
-            "cancel": "Annulla",
-            "save": "Salva",
-            "codeRequired": "Il codice è obbligatorio",
-            "nameRequired": "Il nome è obbligatorio",
-            "success": "La posizione è stata creata con successo!",
-            "error": "Impossibile creare la posizione"
+          "scopes": {
+            "title": "Ambiti di accesso",
+            "profile:read": "Lettura del profilo",
+            "profile:edit": "Modifica del profilo"
           },
-          "edit": {
-            "title": "Modifica posizione",
-            "code": "Codice",
-            "name": "Nome",
-            "description": "Descrizione",
-            "cancel": "Annulla",
-            "save": "Aggiorna",
-            "success": "La posizione è stata aggiornata con successo!",
-            "error": "Impossibile aggiornare la posizione"
-          },
-          "delete": {
-            "success": "La posizione è stata eliminata con successo!",
-            "error": "Impossibile eliminare la posizione"
-          },
-          "permissions": {
-            "label": "Permessi",
-            "empty": "Non ci sono permessi"
+          "submit": "Collega applicazione",
+          "secretReveal": {
+            "title": "Salva il segreto del client",
+            "subtitle": "Questa è l'unica volta in cui il segreto del client verrà mostrato. Copialo ora e conservalo in un luogo sicuro.",
+            "clientId": "ID client",
+            "clientSecret": "Segreto del client",
+            "warning": "Non potrai visualizzare nuovamente questo segreto. Se lo perdi, dovrai generarne uno nuovo.",
+            "confirm": "Ho salvato il segreto"
           }
-        },
-        "userPositions": {
-          "title": "Posizioni utenti",
-          "subtitle": "Assegna e revoca posizioni agli utenti.",
-          "empty": "Non ci sono utenti",
-          "noPositions": "Nessuna posizione",
-          "columns": {
-            "user": "Utente",
-            "positions": "Posizioni",
-            "actions": "Azioni"
-          },
-          "actions": {
-            "assign": "Assegna",
-            "revoke": "Revoca"
-          },
-          "assign": {
-            "success": "Posizione assegnata con successo!",
-            "error": "Impossibile assegnare la posizione"
-          },
-          "revoke": {
-            "success": "Posizione revocata con successo!",
-            "error": "Impossibile revocare la posizione"
-          },
-          "loadError": "Impossibile caricare gli utenti"
         }
       },
       "logout": "Esci"

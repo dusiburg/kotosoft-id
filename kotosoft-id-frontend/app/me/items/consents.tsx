@@ -18,8 +18,8 @@ interface Props {
   setConsents: (consents: Consent[]) => void;
 }
 
-export default function Applications({ consents, setConsents }: Props) {
-  const t = useTranslations("MePage.items.applications");
+export default function Consents({ consents, setConsents }: Props) {
+  const t = useTranslations("MePage.items.consents");
   const [list, setList] = useState(consents);
   const [revokingId, setRevokingId] = useState<string | null>(null);
 
