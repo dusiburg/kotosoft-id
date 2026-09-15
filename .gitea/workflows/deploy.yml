@@ -108,6 +108,12 @@ jobs:
           chmod 600 ~/.ssh/deploy_key
           ssh-keyscan -p 1650 -H "${{ vars.DEPLOY_HOST }}" >> ~/.ssh/known_hosts
 
+      - name: Verify SSH key
+        run: |
+          ls -la ~/.ssh/deploy_key
+          head -1 ~/.ssh/deploy_key
+          tail -1 ~/.ssh/deploy_key
+
       - name: Build .env for remote
         run: |
           cat > .env <<EOF
