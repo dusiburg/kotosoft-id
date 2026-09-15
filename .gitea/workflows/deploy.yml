@@ -101,12 +101,41 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Prepare SSH
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.DEPLOY_SSH_KEY }}" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -p 1650 -H "${{ vars.DEPLOY_HOST }}" >> ~/.ssh/known_hosts
+
+      - name: Build .env for remote
+        run: |
+          cat > .env <<EOF
+          FRONTEND_URL=${FRONTEND_URL}
+          BACKEND_URL=${BACKEND_URL}
+          POSTGRES_URL=${POSTGRES_URL}
+          REDIS_URL=${REDIS_URL}
+          JWT_SECRET=${JWT_SECRET}
+          CLIENT_ID=${CLIENT_ID}
+          CLIENT_SECRET=${CLIENT_SECRET}
+          CLIENT_NAME=${CLIENT_NAME}
+          CLIENT_REDIRECT_URIS=${CLIENT_REDIRECT_URIS}
+          DOMAIN=${DOMAIN}
+          API_DOMAIN=${API_DOMAIN}
+          LETSENCRYPT_EMAIL=${LETSENCRYPT_EMAIL}
+          EOF
+
+      - name: Copy compose file and env
+        run: |
+          scp -P 1650 -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no \
+            docker-compose.yml .env \
+            "${{ vars.DEPLOY_USER }}@${{ vars.DEPLOY_HOST }}:/opt/app/"
+
       - name: Deploy
         run: |
-          mkdir -p /opt/app
-          cp docker-compose.yml /opt/app/docker-compose.yml
-
-          cd /opt/app
-
-          docker compose -p kotosoft pull
-          docker compose -p kotosoft up -d --remove-orphans
+          ssh -p 1650 -i ~/.ssh/deploy_key "${{ vars.DEPLOY_USER }}@${{ vars.DEPLOY_HOST }}" '
+            set -e
+            cd /opt/app
+            docker compose -p kotosoft pull
+            docker compose -p kotosoft up -d --remove-orphans
+          '
