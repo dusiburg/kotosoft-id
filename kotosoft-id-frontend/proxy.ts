@@ -9,7 +9,7 @@ export async function proxy(request: NextRequest) {
   const isPublicPath = PUBLIC_PATHS.includes(pathname);
   const session = request.nextUrl.searchParams.get("session");
 
-  if (hasRefreshToken && session && pathname === "/login") {
+  if (session && pathname === "/login") {
     const accessToken = request.cookies.get("access_token")?.value;
     try {
       await fetch(`${process.env.KOTOSOFT_ID_API_URL}/oauth/session/attach`, {
@@ -27,7 +27,11 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(new URL(`/consent?session=${session}`, request.url));
   }
 
-  if (hasRefreshToken && (isPublicPath || pathname === "/")) {
+  if (session && pathname === "/consent") {
+    return NextResponse.next();
+  }
+
+  if (hasRefreshToken && !session && (isPublicPath || pathname === "/")) {
     return NextResponse.redirect(new URL("/me", request.url));
   }
 
