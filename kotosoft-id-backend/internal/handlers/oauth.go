@@ -32,7 +32,7 @@ func (h *OAuthHandler) Authorize(c *gin.Context) {
 		return
 	}
 
-	c.Redirect(http.StatusFound, h.frontendURL+"/oauth?session="+token)
+	c.Redirect(http.StatusFound, h.frontendURL+"/login?session="+token)
 }
 
 func (h *OAuthHandler) GetSession(c *gin.Context) {

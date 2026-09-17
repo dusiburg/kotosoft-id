@@ -9,10 +9,10 @@ export async function proxy(request: NextRequest) {
   const isPublicPath = PUBLIC_PATHS.includes(pathname);
   const session = request.nextUrl.searchParams.get("session");
 
-  if (session && pathname === "/login") {
+  if (hasRefreshToken && session && pathname === "/login") {
     const accessToken = request.cookies.get("access_token")?.value;
     try {
-      await fetch(`${process.env.KOTOSOFT_ID_API_URL}/oauth/session/attach`, {
+      const res = await fetch(`${process.env.KOTOSOFT_ID_API_URL}/oauth/session/attach`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -20,6 +20,7 @@ export async function proxy(request: NextRequest) {
         },
         body: JSON.stringify({ session }),
       });
+      if (!res.ok) throw new Error("attach failed");
     } catch (error) {
       console.error("Failed to attach session:", error);
       return NextResponse.redirect(new URL("/callback/error", request.url));
@@ -27,11 +28,7 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(new URL(`/consent?session=${session}`, request.url));
   }
 
-  if (session && pathname === "/consent") {
-    return NextResponse.next();
-  }
-
-  if (hasRefreshToken && !session && (isPublicPath || pathname === "/")) {
+  if (hasRefreshToken && (isPublicPath || pathname === "/")) {
     return NextResponse.redirect(new URL("/me", request.url));
   }
 
