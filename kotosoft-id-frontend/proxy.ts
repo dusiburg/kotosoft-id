@@ -11,6 +11,9 @@ export async function proxy(request: NextRequest) {
 
   if (hasRefreshToken && session && pathname === "/login") {
     const accessToken = request.cookies.get("access_token")?.value;
+    if (!accessToken) {
+      return NextResponse.next();
+    }
     try {
       const res = await fetch(`${process.env.KOTOSOFT_ID_API_URL}/oauth/session/attach`, {
         method: "POST",
@@ -21,6 +24,10 @@ export async function proxy(request: NextRequest) {
         body: JSON.stringify({ session }),
       });
       if (!res.ok) throw new Error("attach failed");
+      const data = await res.json().catch(() => null);
+      if (data?.redirect_url) {
+        return NextResponse.redirect(new URL(data.redirect_url));
+      }
     } catch (error) {
       console.error("Failed to attach session:", error);
       return NextResponse.redirect(new URL("/callback/error", request.url));
