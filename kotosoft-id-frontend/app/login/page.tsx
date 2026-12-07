@@ -7,7 +7,7 @@ import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/c
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useForm, SubmitHandler } from "react-hook-form";
 import { useSearchParams, useRouter } from "next/navigation";
 import Link from "next/link";
@@ -17,7 +17,16 @@ interface FormData {
   password: string;
 }
 
-export default function LoginPage() {
+function isSafeHttpUrl(raw: string): boolean {
+  try {
+    const u = new URL(raw);
+    return u.protocol === "http:" || u.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
+function LoginForm() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const session = searchParams.get("session");
@@ -35,9 +44,9 @@ export default function LoginPage() {
 
   useEffect(() => {
     if (redirectTo) {
-      if (redirectTo.startsWith("http")) {
+      if (isSafeHttpUrl(redirectTo)) {
         window.location.href = redirectTo;
-      } else {
+      } else if (redirectTo.startsWith("/")) {
         router.push(redirectTo);
       }
     }
@@ -60,7 +69,7 @@ export default function LoginPage() {
     if (result.redirectURL) {
       setRedirectTo(result.redirectURL);
     } else {
-      router.push(`/consent?session=${session}`);
+      router.push(`/consent?session=${encodeURIComponent(session!)}`);
     }
   };
 
@@ -130,5 +139,19 @@ export default function LoginPage() {
         </div>
       </div>
     </>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="w-full min-h-svh flex items-center justify-center">
+          <Spinner className="size-6" />
+        </div>
+      }
+    >
+      <LoginForm />
+    </Suspense>
   );
 }

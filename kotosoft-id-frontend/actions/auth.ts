@@ -2,17 +2,17 @@
 
 import type { User } from "@/types";
 import { getTranslations } from "next-intl/server";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { cookieConfig } from "@/lib/cookie-config";
-
-let refreshPromise: Promise<boolean> | null = null;
+import {
+  getClientForwardHeaders,
+  refreshTokenPair,
+  serverBasicAuthHeader,
+} from "@/lib/server-api";
 
 export async function serverBasicAuth() {
-  return (
-    "Basic " +
-    Buffer.from(`${process.env.CLIENT_ID}:${process.env.CLIENT_SECRET}`).toString("base64")
-  );
+  return serverBasicAuthHeader();
 }
 
 export async function setTokens(accessToken: string, refreshToken: string, ttl: number) {
@@ -28,40 +28,16 @@ export async function clearTokens() {
 }
 
 export async function tryRefresh(): Promise<boolean> {
-  if (refreshPromise) return refreshPromise;
+  const store = await cookies();
+  const refreshToken = store.get("refresh_token")?.value;
+  if (!refreshToken) return false;
 
-  refreshPromise = (async () => {
-    const store = await cookies();
-    const refreshToken = store.get("refresh_token")?.value;
-    if (!refreshToken) return false;
+  const forwardHeaders = getClientForwardHeaders(await headers());
+  const refreshed = await refreshTokenPair(refreshToken, forwardHeaders);
+  if (!refreshed) return false;
 
-    try {
-      const response = await fetch(`${process.env.KOTOSOFT_ID_API_URL}/oauth/token`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/x-www-form-urlencoded",
-          Authorization: await serverBasicAuth(),
-        },
-        body: new URLSearchParams({
-          grant_type: "refresh_token",
-          refresh_token: refreshToken,
-        }).toString(),
-        cache: "no-store",
-      });
-
-      if (!response.ok) return false;
-
-      const data = await response.json();
-      await setTokens(data.access_token, data.refresh_token, data.expires_in);
-      return true;
-    } catch {
-      return false;
-    } finally {
-      refreshPromise = null;
-    }
-  })();
-
-  return refreshPromise;
+  await setTokens(refreshed.access_token, refreshed.refresh_token, refreshed.expires_in);
+  return true;
 }
 
 export async function SessionLogin(
@@ -76,9 +52,13 @@ export async function SessionLogin(
   }
 
   try {
+    const forwardHeaders = getClientForwardHeaders(await headers());
     const response = await fetch(`${process.env.KOTOSOFT_ID_API_URL}/oauth/session/login`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        ...forwardHeaders,
+      },
       body: JSON.stringify({ session, email, password }),
       cache: "no-store",
     });
@@ -88,6 +68,15 @@ export async function SessionLogin(
     if (!response.ok) {
       if (data.error === "invalid_grant") return { success: false, expired: true };
       return { success: false, message: t("invalidCredentialsError") };
+    }
+
+    if (data.approval_token) {
+      const store = await cookies();
+      store.set(`oauth_approval_${session}`, data.approval_token, {
+        ...cookieConfig,
+        path: "/",
+        maxAge: 60 * 10,
+      });
     }
 
     if (data.redirect_url) return { success: true, redirectURL: data.redirect_url };
@@ -108,15 +97,6 @@ export async function fetchUser(): Promise<User | null> {
       cache: "no-store",
     });
 
-    if (response.status === 401) {
-      const refreshed = await tryRefresh();
-      if (!refreshed) {
-        await clearTokens();
-        return null;
-      }
-      return fetchUser();
-    }
-
     if (!response.ok) return null;
     return (await response.json()) as User;
   } catch {
@@ -124,7 +104,12 @@ export async function fetchUser(): Promise<User | null> {
   }
 }
 
-export async function updateUser(first_name: string, second_name: string, birth_date: string): Promise<User | null> {
+export async function updateUser(
+  first_name: string,
+  second_name: string,
+  birth_date: string,
+  retried = false,
+): Promise<User | null> {
   const store = await cookies();
   const accessToken = store.get("access_token")?.value;
   if (!accessToken) return null;
@@ -146,16 +131,17 @@ export async function updateUser(first_name: string, second_name: string, birth_
         first_name,
         second_name,
         ...(formattedDate && { birth_date: formattedDate }),
-      })
+      }),
+      cache: "no-store",
     });
 
-    if (response.status === 401) {
+    if (response.status === 401 && !retried) {
       const refreshed = await tryRefresh();
       if (!refreshed) {
         await clearTokens();
         return null;
       }
-      return updateUser(first_name, second_name, birth_date);
+      return updateUser(first_name, second_name, birth_date, true);
     }
 
     if (!response.ok) return null;
@@ -165,24 +151,33 @@ export async function updateUser(first_name: string, second_name: string, birth_
   }
 }
 
-export async function registerUser(email: string, password: string, first_name: string, second_name: string, sex: string): Promise<{ success: boolean; redirectURL?: string; expired?: boolean; message?: string }> {
+export async function registerUser(
+  email: string,
+  password: string,
+  first_name: string,
+  second_name: string,
+  sex: string,
+): Promise<{ success: boolean; redirectURL?: string; expired?: boolean; message?: string }> {
   const t = await getTranslations("errors");
-  if (!email || !password) return { success: false, message: t("allFieldsRequired") }
+  if (!email || !password) return { success: false, message: t("allFieldsRequired") };
 
   try {
+    const forwardHeaders = getClientForwardHeaders(await headers());
     const response = await fetch(`${process.env.KOTOSOFT_ID_API_URL}/api/v1/auth/register`, {
       method: "POST",
       headers: {
         Authorization: await serverBasicAuth(),
         "Content-Type": "application/json",
+        ...forwardHeaders,
       },
       body: JSON.stringify({
         email,
         password,
         first_name,
         second_name,
-        sex
-      })
+        sex,
+      }),
+      cache: "no-store",
     });
 
     if (!response.ok) {

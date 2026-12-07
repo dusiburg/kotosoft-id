@@ -20,7 +20,7 @@ type User struct {
 }
 
 type UserRegisterInput struct {
-	Email      string     `json:"email"       binding:"required,min=3"`
+	Email      string     `json:"email"       binding:"required,email,max=254"`
 	Password   string     `json:"password"    binding:"required,min=8"`
 	FirstName  string     `json:"first_name"  binding:"required,min=2,max=64"`
 	SecondName string     `json:"second_name" binding:"required,min=2,max=64"`
@@ -29,9 +29,10 @@ type UserRegisterInput struct {
 }
 
 type UserUpdateInput struct {
-	FirstName  string     `json:"first_name"  binding:"omitempty,min=2,max=64"`
-	SecondName string     `json:"second_name" binding:"omitempty,min=2,max=64"`
-	BirthDate  *time.Time `json:"birth_date"`
-	Sex        string     `json:"sex"         binding:"omitempty,oneof=MALE FEMALE"`
-	Password   string     `json:"password"    binding:"omitempty,min=8"`
+	FirstName       string     `json:"first_name"       binding:"omitempty,min=2,max=64"`
+	SecondName      string     `json:"second_name"      binding:"omitempty,min=2,max=64"`
+	BirthDate       *time.Time `json:"birth_date"`
+	Sex             string     `json:"sex"              binding:"omitempty,oneof=MALE FEMALE"`
+	CurrentPassword string     `json:"current_password"`
+	Password        string     `json:"password"         binding:"omitempty,min=8"`
 }

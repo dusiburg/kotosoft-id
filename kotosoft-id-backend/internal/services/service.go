@@ -11,12 +11,13 @@ import (
 )
 
 var (
-	ErrInvalidRequest       = errors.New("invalid_request")
-	ErrUnauthorizedClient   = errors.New("unauthorized_client")
-	ErrInvalidClient        = errors.New("invalid_client")
-	ErrInvalidGrant         = errors.New("invalid_grant")
-	ErrUnsupportedGrantType = errors.New("unsupported_grant_type")
-	ErrAccessDenied         = errors.New("access_denied")
+	ErrInvalidRequest          = errors.New("invalid_request")
+	ErrUnauthorizedClient      = errors.New("unauthorized_client")
+	ErrInvalidClient           = errors.New("invalid_client")
+	ErrInvalidGrant            = errors.New("invalid_grant")
+	ErrUnsupportedGrantType    = errors.New("unsupported_grant_type")
+	ErrUnsupportedResponseType = errors.New("unsupported_response_type")
+	ErrAccessDenied            = errors.New("access_denied")
 )
 
 type UserRepo interface {

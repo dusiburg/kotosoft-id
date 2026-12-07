@@ -1,6 +1,7 @@
 package middleware
 
 import (
+	"log"
 	"net/http"
 
 	"github.com/dusiburg/kotosoft-id/internal/models"
@@ -16,7 +17,12 @@ func RateLimit(
 	return func(c *gin.Context) {
 		key := keyFn(c)
 
-		allowed, remaining, _ := limiter.Allow(c.Request.Context(), key, cfg)
+		allowed, remaining, err := limiter.Allow(c.Request.Context(), key, cfg)
+		if err != nil {
+			log.Printf("rate limiter error for key %s: %v", key, err)
+			c.Next()
+			return
+		}
 
 		c.Header("X-RateLimit-Limit", itoa(cfg.Max))
 		c.Header("X-RateLimit-Remaining", itoa(remaining))
@@ -32,7 +38,7 @@ func RateLimit(
 }
 
 func LoginKeyFn(c *gin.Context) string {
-	return "login:" + c.ClientIP()
+	return services.LoginRateLimitKey(c.ClientIP())
 }
 
 func IPKeyFn(prefix string) func(c *gin.Context) string {

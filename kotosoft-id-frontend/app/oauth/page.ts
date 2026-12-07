@@ -1,4 +1,5 @@
 import { fetchSession } from "@/actions/oauth";
+import { isValidSlugToken } from "@/lib/server-api";
 import { isRedirectError } from "next/dist/client/components/redirect-error";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -12,7 +13,7 @@ export default async function OAuthPage({
 }) {
   try {
     const session = (await searchParams).session as string | undefined;
-    if (!session) redirect("/oauth/error");
+    if (!session || !isValidSlugToken(session)) redirect("/oauth/error");
 
     const data = await fetchSession(session);
     if (!data) redirect("/oauth/error");
@@ -21,24 +22,10 @@ export default async function OAuthPage({
     const accessToken = store.get("access_token")?.value;
 
     if (accessToken) {
-      const res = await fetch(`${process.env.KOTOSOFT_ID_API_URL}/oauth/session/attach`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${accessToken}`
-        },
-        body: JSON.stringify({ session }),
-        cache: "no-store",
-      });
-
-      if (res.ok) {
-        const body = await res.json();
-        if (body.redirect_url) redirect(body.redirect_url);
-        redirect(`/consent?session=${session}`);
-      }
+      redirect(`/consent?session=${encodeURIComponent(session)}`);
     }
 
-    redirect(`/login?session=${session}`);
+    redirect(`/login?session=${encodeURIComponent(session)}`);
   } catch (error) {
     if (isRedirectError(error)) throw error;
     console.error("OAuth page error:", error);

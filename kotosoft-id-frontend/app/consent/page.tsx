@@ -3,7 +3,7 @@ import Header from "@/components/header";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { fetchSession, Approve } from "@/actions/oauth";
 import { Check } from "lucide-react";
@@ -16,7 +16,17 @@ interface Session {
   redirect_uri: string;
 }
 
-export default function ConsentPage() {
+function isSafeHttpUrl(raw?: string | null): raw is string {
+  if (!raw) return false;
+  try {
+    const u = new URL(raw);
+    return u.protocol === "http:" || u.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
+function ConsentContent() {
   const searchParams = useSearchParams();
   const sessionToken = searchParams.get("session") || "";
   const t = useTranslations("ConsentPage");
@@ -27,7 +37,7 @@ export default function ConsentPage() {
 
   useEffect(() => {
     fetchSession(sessionToken)
-      .then(data => {
+      .then((data) => {
         if (!data) throw new Error();
         setSession(data);
       })
@@ -37,13 +47,15 @@ export default function ConsentPage() {
   const handleDecision = async (allow: boolean) => {
     setIsSubmitting(true);
     const result = await Approve(sessionToken, allow);
-    if (result) {
+    if (isSafeHttpUrl(result)) {
       window.location.href = result;
     } else {
       setError(t("invalidSession"));
       setIsSubmitting(false);
     }
   };
+
+  const safeRedirectUri = isSafeHttpUrl(session?.redirect_uri) ? session.redirect_uri : "/";
 
   return (
     <>
@@ -54,7 +66,7 @@ export default function ConsentPage() {
             <div className="flex flex-col gap-6">
               <p className="text-destructive">{error}</p>
               <div className="flex gap-3">
-                <Link href={session?.redirect_uri || "/"}><Button>{t("toApp")}</Button></Link>
+                <Link href={safeRedirectUri}><Button>{t("toApp")}</Button></Link>
                 <Link href="/"><Button variant="outline">{t("toHome")}</Button></Link>
               </div>
             </div>
@@ -83,7 +95,7 @@ export default function ConsentPage() {
                 <h2 className="text-lg">{t("subtitle", { service: session.client_name })}</h2>
               </div>
               <div className="flex flex-col gap-1">
-                {session.scopes.map(scope => (
+                {(session.scopes ?? []).map((scope) => (
                   <div key={scope} className="flex flex-row gap-3 items-center">
                     <Check size={18} />
                     <h3 className="text-base">{t(`scopes.${scope}`, { defaultValue: scope })}</h3>
@@ -103,5 +115,19 @@ export default function ConsentPage() {
         </div>
       </div>
     </>
+  );
+}
+
+export default function ConsentPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="w-full min-h-svh flex items-center justify-center">
+          <Spinner className="size-6" />
+        </div>
+      }
+    >
+      <ConsentContent />
+    </Suspense>
   );
 }

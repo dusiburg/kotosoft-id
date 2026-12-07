@@ -7,6 +7,7 @@ import (
 
 	"github.com/dusiburg/kotosoft-id/internal/models"
 	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
@@ -74,7 +75,7 @@ func (r *OAuthRepository) ListOAuthClients(ctx context.Context) ([]models.OAuthC
 	}
 	defer rows.Close()
 
-	var clients []models.OAuthClient
+	clients := make([]models.OAuthClient, 0)
 	for rows.Next() {
 		var c models.OAuthClient
 		if err := rows.Scan(
@@ -130,8 +131,14 @@ func (r *OAuthRepository) UpdateOAuthClient(ctx context.Context, client models.O
 }
 
 func (r *OAuthRepository) DeactivateOAuthClient(ctx context.Context, id uuid.UUID) error {
-	_, err := r.db.Exec(ctx, `UPDATE oauth_clients SET is_active = false, updated_at = now() WHERE id = $1`, id)
-	return err
+	tag, err := r.db.Exec(ctx, `UPDATE oauth_clients SET is_active = false, updated_at = now() WHERE id = $1`, id)
+	if err != nil {
+		return err
+	}
+	if tag.RowsAffected() == 0 {
+		return pgx.ErrNoRows
+	}
+	return nil
 }
 
 func (r *OAuthRepository) CreateAuthorizationCode(ctx context.Context, row models.AuthorizationCodeRow) (*models.AuthorizationCodeRow, error) {
@@ -167,11 +174,17 @@ func (r *OAuthRepository) GetAuthorizationCodeByHash(ctx context.Context, codeHa
 }
 
 func (r *OAuthRepository) ConsumeAuthorizationCodeByID(ctx context.Context, id uuid.UUID) error {
-	_, err := r.db.Exec(ctx, `
+	tag, err := r.db.Exec(ctx, `
 		UPDATE authorization_codes SET consumed_at = now()
-		WHERE id = $1 AND consumed_at IS NULL
+		WHERE id = $1 AND consumed_at IS NULL AND expires_at > now()
 	`, id)
-	return err
+	if err != nil {
+		return err
+	}
+	if tag.RowsAffected() == 0 {
+		return pgx.ErrNoRows
+	}
+	return nil
 }
 
 func (r *OAuthRepository) CreateRefreshToken(ctx context.Context, row models.RefreshTokenRow) (*models.RefreshTokenRow, error) {
@@ -203,8 +216,14 @@ func (r *OAuthRepository) GetRefreshTokenByHash(ctx context.Context, tokenHash s
 }
 
 func (r *OAuthRepository) DeleteRefreshTokenByID(ctx context.Context, id uuid.UUID) error {
-	_, err := r.db.Exec(ctx, `DELETE FROM refresh_tokens WHERE id = $1`, id)
-	return err
+	tag, err := r.db.Exec(ctx, `DELETE FROM refresh_tokens WHERE id = $1`, id)
+	if err != nil {
+		return err
+	}
+	if tag.RowsAffected() == 0 {
+		return pgx.ErrNoRows
+	}
+	return nil
 }
 
 func (r *OAuthRepository) DeleteRefreshTokensByUserID(ctx context.Context, userID uuid.UUID) error {
@@ -217,6 +236,9 @@ func (r *OAuthRepository) RecordUserConsent(
 	userID, clientID uuid.UUID,
 	scopes []string,
 ) error {
+	if scopes == nil {
+		scopes = []string{}
+	}
 	scopeJSON, err := json.Marshal(scopes)
 	if err != nil {
 		return err
@@ -227,7 +249,12 @@ func (r *OAuthRepository) RecordUserConsent(
 		VALUES ($1, $2, $3, now(), now(), NULL)
 		ON CONFLICT (user_id, client_id)
 		WHERE revoked_at IS NULL
-		DO UPDATE SET scopes = EXCLUDED.scopes, last_used_at = now()
+		DO UPDATE SET
+			scopes = (
+				SELECT COALESCE(jsonb_agg(DISTINCT s), '[]'::jsonb)
+				FROM jsonb_array_elements_text(user_consents.scopes || EXCLUDED.scopes) AS s
+			),
+			last_used_at = now()
 	`, userID, clientID, scopeJSON)
 
 	return err
@@ -337,6 +364,13 @@ func (r *OAuthRepository) RevokeConsent(
 		return err
 	}
 
+	_, err = tx.Exec(ctx, `
+		DELETE FROM authorization_codes WHERE user_id = $1 AND client_id = $2
+	`, userID, clientID)
+	if err != nil {
+		return err
+	}
+
 	return tx.Commit(ctx)
 }
 
@@ -361,7 +395,7 @@ func scanConsents(rows interface {
 	Scan(...any) error
 	Err() error
 }) ([]models.UserConsent, error) {
-	var consents []models.UserConsent
+	consents := make([]models.UserConsent, 0)
 
 	for rows.Next() {
 		var c models.UserConsent

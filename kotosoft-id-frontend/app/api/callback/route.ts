@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { setTokens, serverBasicAuth } from "@/actions/auth";
+import { getClientForwardHeaders } from "@/lib/server-api";
 import { type NextRequest } from "next/server";
 
 export async function GET(request: NextRequest) {
@@ -18,11 +19,13 @@ export async function GET(request: NextRequest) {
   store.delete("oauth_state");
 
   try {
+    const forwardHeaders = getClientForwardHeaders(request.headers);
     const response = await fetch(`${process.env.KOTOSOFT_ID_API_URL}/oauth/token`, {
       method: "POST",
       headers: {
         "Content-Type": "application/x-www-form-urlencoded",
         Authorization: await serverBasicAuth(),
+        ...forwardHeaders,
       },
       body: new URLSearchParams({
         grant_type: "authorization_code",

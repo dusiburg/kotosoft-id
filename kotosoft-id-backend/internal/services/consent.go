@@ -13,14 +13,18 @@ func (s *Service) GetUserConsents(ctx context.Context, userID uuid.UUID) ([]mode
 }
 
 func (s *Service) HasUserConsent(ctx context.Context, userId uuid.UUID, clientId uuid.UUID, scopes []string) bool {
+	if len(scopes) == 0 {
+		return false
+	}
+
 	allConsents, err := s.oauth.GetUserConsentsByClientID(ctx, userId, clientId)
-	if err != nil {
+	if err != nil || len(allConsents) == 0 {
 		return false
 	}
 
 	consents := make(map[string]bool)
-	for _, scopes := range allConsents {
-		for _, scope := range scopes.Scopes {
+	for _, c := range allConsents {
+		for _, scope := range c.Scopes {
 			consents[scope] = true
 		}
 	}

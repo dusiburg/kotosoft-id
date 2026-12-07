@@ -4,6 +4,8 @@ import (
 	"context"
 	"encoding/json"
 	"log"
+	nethttp "net/http"
+	"time"
 
 	"github.com/dusiburg/kotosoft-id/internal/config"
 	"github.com/dusiburg/kotosoft-id/internal/db"
@@ -53,14 +55,23 @@ func main() {
 	limiter := services.NewRateLimiter(redis.Client)
 
 	authHandler := handlers.NewAuthHandler(svc)
-	oauthHandler := handlers.NewOAuthHandler(svc, cfg.Server.FrontendURL)
+	oauthHandler := handlers.NewOAuthHandler(svc, cfg.Server.FrontendURL, limiter)
 	consentHandler := handlers.NewConsentHandler(svc)
 	clientHandler := handlers.NewClientHandler(svc)
 
-	router := http.NewRouter(authHandler, oauthHandler, consentHandler, clientHandler, svc, oauthRepo, limiter)
+	router := http.NewRouter(authHandler, oauthHandler, consentHandler, clientHandler, svc, oauthRepo, limiter, cfg.Server.TrustedProxies)
+
+	srv := &nethttp.Server{
+		Addr:              cfg.Server.Addr,
+		Handler:           router,
+		ReadHeaderTimeout: 10 * time.Second,
+		ReadTimeout:       30 * time.Second,
+		WriteTimeout:      30 * time.Second,
+		IdleTimeout:       120 * time.Second,
+	}
 
 	log.Printf("starting server on %s", cfg.Server.Addr)
-	if err := router.Run(cfg.Server.Addr); err != nil {
+	if err := srv.ListenAndServe(); err != nil && err != nethttp.ErrServerClosed {
 		log.Fatalf("server: %v", err)
 	}
 }

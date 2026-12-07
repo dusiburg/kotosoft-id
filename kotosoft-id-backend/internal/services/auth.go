@@ -3,6 +3,7 @@ package services
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"strings"
 	"time"
 
@@ -22,7 +23,8 @@ func (s *Service) GetUserByID(ctx context.Context, id uuid.UUID) (*models.User, 
 }
 
 func (s *Service) Register(ctx context.Context, input models.UserRegisterInput) (*models.User, error) {
-	if s.users.IsUserExistsByEmail(ctx, input.Email) {
+	email := NormalizeEmail(input.Email)
+	if s.users.IsUserExistsByEmail(ctx, email) {
 		return nil, models.ErrAlreadyExists
 	}
 
@@ -32,10 +34,10 @@ func (s *Service) Register(ctx context.Context, input models.UserRegisterInput) 
 	}
 
 	user, err := s.users.CreateUser(ctx, models.User{
-		Email:        input.Email,
+		Email:        email,
 		PasswordHash: string(hash),
-		FirstName:    input.FirstName,
-		SecondName:   input.SecondName,
+		FirstName:    strings.TrimSpace(input.FirstName),
+		SecondName:   strings.TrimSpace(input.SecondName),
 		BirthDate:    input.BirthDate,
 		Sex:          input.Sex,
 	})
@@ -91,17 +93,32 @@ func (s *Service) UpdateProfile(ctx context.Context, userID uuid.UUID, input mod
 		user.Sex = input.Sex
 	}
 
+	passwordChanged := false
 	if input.Password != "" {
+		if input.CurrentPassword == "" || bcryptCompare(user.PasswordHash, input.CurrentPassword) != nil {
+			return nil, models.ErrUnauthorized
+		}
 		hash, err := bcrypt.GenerateFromPassword([]byte(input.Password), bcrypt.DefaultCost)
 		if err != nil {
 			return nil, models.ErrInternal
 		}
 		user.PasswordHash = string(hash)
+		passwordChanged = true
 	}
 
 	user.UpdatedAt = time.Now()
 
-	return s.users.UpdateUser(ctx, *user)
+	updated, err := s.users.UpdateUser(ctx, *user)
+	if err != nil {
+		return nil, err
+	}
+
+	if passwordChanged {
+		_ = s.oauth.DeleteRefreshTokensByUserID(ctx, userID)
+		s.revokeAllUserAccessTokens(ctx, userID)
+	}
+
+	return updated, nil
 }
 
 func (s *Service) DeleteProfile(ctx context.Context, userID uuid.UUID, accessToken string) error {
@@ -113,7 +130,23 @@ func (s *Service) DeleteProfile(ctx context.Context, userID uuid.UUID, accessTok
 		return models.ErrInternal
 	}
 
-	_ = s.redis.Del(ctx, accessTokenPrefix+accessToken)
+	s.revokeAllUserAccessTokens(ctx, userID)
+	if accessToken != "" {
+		_ = s.redis.Del(ctx, accessTokenPrefix+accessToken).Err()
+	}
 
 	return nil
+}
+
+func (s *Service) revokeAllUserAccessTokens(ctx context.Context, userID uuid.UUID) {
+	userTokensKey := fmt.Sprintf("user_tokens:%s", userID)
+	tokens, _ := s.redis.SMembers(ctx, userTokensKey).Result()
+	if len(tokens) > 0 {
+		keys := make([]string, 0, len(tokens))
+		for _, tok := range tokens {
+			keys = append(keys, accessTokenPrefix+tok)
+		}
+		_ = s.redis.Del(ctx, keys...).Err()
+	}
+	_ = s.redis.Del(ctx, userTokensKey).Err()
 }

@@ -49,10 +49,11 @@ export function UpdateClientDialog({ client, onClose, setClients }: Props) {
 
   useEffect(() => {
     if (client) {
+      const uris = client.redirect_uris ?? [];
       reset({
         name: client.name,
-        redirect_uris: client.redirect_uris.map((value) => ({ value })),
-        scopes: client.scopes,
+        redirect_uris: uris.length > 0 ? uris.map((value) => ({ value })) : [{ value: "" }],
+        scopes: client.scopes ?? [],
       });
     }
   }, [client, reset]);
@@ -61,10 +62,14 @@ export function UpdateClientDialog({ client, onClose, setClients }: Props) {
     if (!client) return;
     setError(null);
 
+    const editableSet = new Set<string>(SCOPES);
+    const preservedScopes = (client.scopes ?? []).filter((s) => !editableSet.has(s));
+    const mergedScopes = Array.from(new Set([...data.scopes, ...preservedScopes]));
+
     const result = await updateClient(client.id, {
       name: data.name,
       redirect_uris: data.redirect_uris.map((r) => r.value).filter(Boolean),
-      scopes: data.scopes,
+      scopes: mergedScopes,
     });
 
     if (!result.success || !result.client) {

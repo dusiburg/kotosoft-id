@@ -1,19 +1,5 @@
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
 
--- Cleanup: tables from an earlier "multi-tenant RBAC" design (regions,
--- citizenship, positions, permissions) that was never wired up to any
--- backend code. Safe to drop — nothing in this codebase reads or writes them.
-DROP TABLE IF EXISTS public.user_positions CASCADE;
-DROP TABLE IF EXISTS public.position_permissions CASCADE;
-DROP TABLE IF EXISTS public.permission_translations CASCADE;
-DROP TABLE IF EXISTS public.permissions CASCADE;
-DROP TABLE IF EXISTS public.position_translations CASCADE;
-DROP TABLE IF EXISTS public.positions CASCADE;
-DROP TABLE IF EXISTS public.citizens CASCADE;
-DROP TABLE IF EXISTS public.citizenship_applications CASCADE;
-DROP TABLE IF EXISTS public.region_translations CASCADE;
-DROP TABLE IF EXISTS public.regions CASCADE;
-
 CREATE TABLE IF NOT EXISTS public.users (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   created_at timestamptz NOT NULL DEFAULT now(),
@@ -120,12 +106,20 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;
 
-DROP TRIGGER IF EXISTS users_updated_at ON public.users;
-CREATE TRIGGER users_updated_at
-  BEFORE UPDATE ON public.users
-  FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'users_updated_at') THEN
+    CREATE TRIGGER users_updated_at
+      BEFORE UPDATE ON public.users
+      FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
+  END IF;
+END $$;
 
-DROP TRIGGER IF EXISTS oauth_clients_updated_at ON public.oauth_clients;
-CREATE TRIGGER oauth_clients_updated_at
-  BEFORE UPDATE ON public.oauth_clients
-  FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'oauth_clients_updated_at') THEN
+    CREATE TRIGGER oauth_clients_updated_at
+      BEFORE UPDATE ON public.oauth_clients
+      FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
+  END IF;
+END $$;

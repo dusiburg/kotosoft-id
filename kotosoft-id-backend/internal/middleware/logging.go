@@ -14,7 +14,7 @@ type RequestLogger struct {
 	Method    string         `json:"method"`
 	Path      string         `json:"path"`
 	Status    int            `json:"status"`
-	Duration  time.Duration  `json:"duration_ms"`
+	Duration  int64          `json:"duration_ms"`
 	UserID    string         `json:"user_id,omitempty"`
 	ClientIP  string         `json:"client_ip"`
 	UserAgent string         `json:"user_agent"`
@@ -49,7 +49,7 @@ func LoggingMiddleware() gin.HandlerFunc {
 			Method:    c.Request.Method,
 			Path:      c.Request.URL.Path,
 			Status:    c.Writer.Status(),
-			Duration:  duration,
+			Duration:  duration.Milliseconds(),
 			UserID:    userIDStr,
 			ClientIP:  c.ClientIP(),
 			UserAgent: c.Request.UserAgent(),

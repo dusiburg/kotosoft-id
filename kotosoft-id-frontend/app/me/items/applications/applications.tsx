@@ -15,7 +15,7 @@ interface Props {
 export default function Applications({ clientsData }: Props) {
   const t = useTranslations("MePage.items.applications");
   const [editingClient, setEditingClient] = useState<OAuthClient | null>(null);
-  const [clients, setClients] = useState<OAuthClient[] | []>(clientsData);
+  const [clients, setClients] = useState<OAuthClient[]>(clientsData ?? []);
   const columns = useColumns({ setClients, setEditingClient });
   
   return (
@@ -27,7 +27,7 @@ export default function Applications({ clientsData }: Props) {
       <CreateClientDialog setClients={setClients} />
       <UpdateClientDialog client={editingClient} onClose={() => setEditingClient(null)} setClients={setClients} />
       <div className="space-y-4">
-        {clients.length > 0 ? <DataTable columns={columns} data={clients || []} /> : <h2 className="text-muted-foreground text-lg">{t("noApplications")}</h2>}
+        {(clients?.length ?? 0) > 0 ? <DataTable columns={columns} data={clients ?? []} /> : <h2 className="text-muted-foreground text-lg">{t("noApplications")}</h2>}
       </div>
     </div>
   );

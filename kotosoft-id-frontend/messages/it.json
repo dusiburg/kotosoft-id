@@ -80,7 +80,8 @@
         "authorized": "Autorizzato il",
         "revoke": "Revoca",
         "successfullyRevoked": "Accesso all'applicazione revocato con successo!",
-        "revocationError": "Impossibile revocare l'accesso all'applicazione"
+        "revocationError": "Impossibile revocare l'accesso all'applicazione",
+        "noConsents": "Non hai ancora autorizzato alcuna applicazione"
       },
       "applications": {
         "title": "Applicazioni",
@@ -152,10 +153,25 @@
     "dark": "Scuro",
     "system": "Sistema"
   },
+  "ErrorPages": {
+    "callback": {
+      "title": "Autenticazione non riuscita",
+      "description": "Non è stato possibile completare l'accesso. Riprova.",
+      "retry": "Riprova",
+      "toHome": "Torna alla home"
+    },
+    "oauth": {
+      "title": "Sessione di autorizzazione non valida",
+      "description": "Questa sessione di autorizzazione non è valida o è scaduta. Torna all'applicazione e riprova.",
+      "toHome": "Torna alla home"
+    }
+  },
   "errors": {
     "serverError": "Errore del server. Riprova più tardi.",
     "invalidCredentialsError": "Email o password non corretti",
     "emailAlreadyExistsError": "Questa email è già in uso",
-    "allFieldsRequired": "Inserisci tutti i campi, per favore"
+    "allFieldsRequired": "Inserisci tutti i campi, per favore",
+    "invalidInputError": "Controlla i valori inseriti e riprova",
+    "notFoundError": "La risorsa richiesta non è stata trovata"
   }
 }

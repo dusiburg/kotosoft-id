@@ -3,6 +3,7 @@ services:
     image: 172.17.0.1:5000/kotosoft_id_backend:latest
     restart: unless-stopped
     environment:
+      GIN_MODE: ${GIN_MODE:-release}
       SERVER_ADDR: ":8080"
       FRONTEND_URL: ${FRONTEND_URL}
       POSTGRES_URL: ${POSTGRES_URL}

@@ -1,6 +1,7 @@
 package http
 
 import (
+	"log"
 	"strings"
 
 	"github.com/dusiburg/kotosoft-id/internal/handlers"
@@ -20,8 +21,13 @@ func NewRouter(
 	svc *services.Service,
 	repo *repositories.OAuthRepository,
 	limiter *services.RateLimiter,
+	trustedProxies []string,
 ) *gin.Engine {
-	r := gin.Default()
+	r := gin.New()
+	r.Use(gin.Recovery())
+	if err := r.SetTrustedProxies(trustedProxies); err != nil {
+		log.Printf("router: failed to set trusted proxies: %v", err)
+	}
 	r.Use(middleware.LoggingMiddleware())
 	r.Use(errorMiddleware())
 
@@ -71,7 +77,7 @@ func NewRouter(
 		me.DELETE("/consent/:clientId", authMiddleware(svc, repo, "profile:consent:delete"), consents.RevokeAppAccess)
 
 		admin := api.Group("/admin")
-		admin.Use(authMiddleware(svc, repo), middleware.AdminOnly())
+		admin.Use(authMiddleware(svc, repo, "admin:clients"), middleware.AdminOnly())
 		{
 			c := admin.Group("/clients")
 			c.POST("", clients.Create)
@@ -101,7 +107,7 @@ func authMiddleware(svc *services.Service, repo *repositories.OAuthRepository, r
 			return
 		}
 
-		if len(requiredScopes) > 0 && !services.ScopesContain(info.Scopes, requiredScopes) {
+		if len(requiredScopes) == 0 || !services.ScopesContain(info.Scopes, requiredScopes) {
 			c.Error(models.ErrInsufficientScope)
 			c.Abort()
 			return

@@ -100,3 +100,8 @@ func (r *RateLimiter) Allow(ctx context.Context, key string, cfg RateLimitConfig
 func (r *RateLimiter) Reset(ctx context.Context, key string) {
 	_ = r.redis.Del(ctx, fmt.Sprintf("rl_count:%s", key), fmt.Sprintf("rl_block:%s", key))
 }
+
+// LoginRateLimitKey returns the Redis rate-limit key for a login attempt from ip.
+func LoginRateLimitKey(ip string) string {
+	return "login:" + ip
+}

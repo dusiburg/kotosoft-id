@@ -4,6 +4,7 @@ import type { CreatedOAuthClient, OAuthClient } from "@/types";
 import { getTranslations } from "next-intl/server";
 import { cookies } from "next/headers";
 import { tryRefresh, clearTokens } from "@/actions/auth";
+import { isValidUUID } from "@/lib/server-api";
 
 interface CreateClientPayload {
   name: string;
@@ -21,6 +22,7 @@ interface UpdateClientPayload {
 export async function fetchOAuthClients(): Promise<OAuthClient[] | []> {
   const store = await cookies();
   const accessToken = store.get("access_token")?.value;
+  if (!accessToken) return [];
 
   try {
     const response = await fetch(`${process.env.KOTOSOFT_ID_API_URL}/api/v1/admin/clients`, {
@@ -28,24 +30,16 @@ export async function fetchOAuthClients(): Promise<OAuthClient[] | []> {
       cache: "no-store",
     });
 
-    if (response.status === 401) {
-      const refreshed = await tryRefresh();
-      if (!refreshed) {
-        await clearTokens();
-        return [];
-      }
-      return fetchOAuthClients();
-    }
-
     if (!response.ok) return [];
-    return (await response.json()) as OAuthClient[];
+    return ((await response.json()) as OAuthClient[]) ?? [];
   } catch {
     return [];
   }
 }
 
 export async function createClient(
-  payload: CreateClientPayload
+  payload: CreateClientPayload,
+  retried = false,
 ): Promise<{ success: boolean; client?: CreatedOAuthClient; message?: string }> {
   const t = await getTranslations("errors");
   const store = await cookies();
@@ -53,6 +47,9 @@ export async function createClient(
 
   if (!payload.name || payload.redirect_uris.length === 0) {
     return { success: false, message: t("allFieldsRequired") };
+  }
+  if (!accessToken) {
+    return { success: false, message: t("serverError") };
   }
 
   try {
@@ -66,13 +63,13 @@ export async function createClient(
       cache: "no-store",
     });
 
-    if (response.status === 401) {
+    if (response.status === 401 && !retried) {
       const refreshed = await tryRefresh();
       if (!refreshed) {
         await clearTokens();
         return { success: false, message: t("serverError") };
       }
-      return createClient(payload);
+      return createClient(payload, true);
     }
 
     if (response.status === 400) return { success: false, message: t("invalidInputError") };
@@ -87,34 +84,41 @@ export async function createClient(
 
 export async function updateClient(
   id: string,
-  payload: UpdateClientPayload
+  payload: UpdateClientPayload,
+  retried = false,
 ): Promise<{ success: boolean; client?: OAuthClient; message?: string }> {
   const t = await getTranslations("errors");
   const store = await cookies();
   const accessToken = store.get("access_token")?.value;
 
-  if (!id || !payload.name || payload.redirect_uris.length === 0) {
+  if (!id || !isValidUUID(id) || !payload.name || payload.redirect_uris.length === 0) {
     return { success: false, message: t("allFieldsRequired") };
+  }
+  if (!accessToken) {
+    return { success: false, message: t("serverError") };
   }
 
   try {
-    const response = await fetch(`${process.env.KOTOSOFT_ID_API_URL}/api/v1/admin/clients/${id}`, {
-      method: "PATCH",
-      headers: {
-        Authorization: `Bearer ${accessToken}`,
-        "Content-Type": "application/json",
+    const response = await fetch(
+      `${process.env.KOTOSOFT_ID_API_URL}/api/v1/admin/clients/${encodeURIComponent(id)}`,
+      {
+        method: "PATCH",
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(payload),
+        cache: "no-store",
       },
-      body: JSON.stringify(payload),
-      cache: "no-store",
-    });
+    );
 
-    if (response.status === 401) {
+    if (response.status === 401 && !retried) {
       const refreshed = await tryRefresh();
       if (!refreshed) {
         await clearTokens();
         return { success: false, message: t("serverError") };
       }
-      return updateClient(id, payload);
+      return updateClient(id, payload, true);
     }
 
     if (response.status === 400) return { success: false, message: t("invalidInputError") };
@@ -128,27 +132,35 @@ export async function updateClient(
   }
 }
 
-export async function deleteClient(id: string): Promise<{ success: boolean; message?: string }> {
+export async function deleteClient(
+  id: string,
+  retried = false,
+): Promise<{ success: boolean; message?: string }> {
   const t = await getTranslations("errors");
   const store = await cookies();
   const accessToken = store.get("access_token")?.value;
 
-  if (!id) return { success: false, message: t("serverError") };
+  if (!id || !isValidUUID(id) || !accessToken) {
+    return { success: false, message: t("serverError") };
+  }
 
   try {
-    const response = await fetch(`${process.env.KOTOSOFT_ID_API_URL}/api/v1/admin/clients/${id}`, {
-      method: "DELETE",
-      headers: { Authorization: `Bearer ${accessToken}` },
-      cache: "no-store",
-    });
+    const response = await fetch(
+      `${process.env.KOTOSOFT_ID_API_URL}/api/v1/admin/clients/${encodeURIComponent(id)}`,
+      {
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${accessToken}` },
+        cache: "no-store",
+      },
+    );
 
-    if (response.status === 401) {
+    if (response.status === 401 && !retried) {
       const refreshed = await tryRefresh();
       if (!refreshed) {
         await clearTokens();
         return { success: false, message: t("serverError") };
       }
-      return deleteClient(id);
+      return deleteClient(id, true);
     }
 
     if (!response.ok) return { success: false, message: t("serverError") };

@@ -14,7 +14,7 @@ export default async function Me() {
 
   const [consents, clients] = await Promise.all([
     fetchConsents(),
-    fetchOAuthClients(),
+    user.is_admin ? fetchOAuthClients() : Promise.resolve([]),
   ]);
 
   return (

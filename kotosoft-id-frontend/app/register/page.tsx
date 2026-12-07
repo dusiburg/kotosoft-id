@@ -29,7 +29,7 @@ export default function RegisterPage() {
 
   const [step, setStep] = useState<number>(0);
   const [error, setError] = useState<string | null>(null);
-  const { register, handleSubmit, control, formState: { errors, isSubmitting } } = useForm<FormData>();
+  const { register, handleSubmit, control, trigger, formState: { errors, isSubmitting } } = useForm<FormData>();
 
   const onSubmit: SubmitHandler<FormData> = async (data) => {
     setError(null);
@@ -89,7 +89,15 @@ export default function RegisterPage() {
                   </Field>
 
                   <Field>
-                    <Button onClick={() => setStep(1)} variant="default" disabled={isSubmitting}>
+                    <Button
+                      type="button"
+                      onClick={async () => {
+                        const valid = await trigger(["email", "password"]);
+                        if (valid) setStep(1);
+                      }}
+                      variant="default"
+                      disabled={isSubmitting}
+                    >
                       {t("next")}
                       <ArrowRight />
                     </Button>
@@ -162,7 +170,7 @@ export default function RegisterPage() {
 
                   <div className="grid grid-cols-3 gap-4">
                     <Field className="col-span-1">
-                      <Button onClick={(e) => {e.preventDefault(); setStep(0)}} variant="outline" disabled={isSubmitting}>
+                      <Button type="button" onClick={() => setStep(0)} variant="outline" disabled={isSubmitting}>
                         <ArrowLeft />
                         {t("back")}
                       </Button>

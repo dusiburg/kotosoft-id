@@ -17,8 +17,9 @@ type Conf struct {
 }
 
 type Server struct {
-	Addr        string `env:"SERVER_ADDR" envDefault:":8080"`
-	FrontendURL string `env:"FRONTEND_URL,required"`
+	Addr           string   `env:"SERVER_ADDR" envDefault:":8080"`
+	FrontendURL    string   `env:"FRONTEND_URL,required"`
+	TrustedProxies []string `env:"TRUSTED_PROXIES" envSeparator:"," envDefault:"127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16"`
 }
 
 type Postgres struct {
@@ -35,13 +36,10 @@ type Client struct {
 	Secret       string   `env:"CLIENT_SECRET,required"`
 	Name         string   `env:"CLIENT_NAME" envDefault:"Basic Client"`
 	RedirectURIs []string `env:"CLIENT_REDIRECT_URIS" envSeparator:","`
-	GrantTypes   []string `env:"CLIENT_GRANT_TYPES" envSeparator:"," envDefault:"refresh_token"`
-	Scopes       []string `env:"CLIENT_SCOPES" envSeparator:"," envDefault:"profile:read,profile:edit,profile:consent:read,profile:consent:delete,auth:register"`
+	GrantTypes   []string `env:"CLIENT_GRANT_TYPES" envSeparator:"," envDefault:"authorization_code,refresh_token"`
+	Scopes       []string `env:"CLIENT_SCOPES" envSeparator:"," envDefault:"profile:read,profile:edit,profile:consent:read,profile:consent:delete,auth:register,admin:clients"`
 }
 
-// Tokens holds the TTLs for opaque access/refresh tokens.
-// NOTE: tokens issued by this service are opaque (random), not JWTs —
-// this used to be a "JWT" config section with an unused JWT_SECRET var.
 type Tokens struct {
 	AccessTTL  time.Duration `env:"ACCESS_TOKEN_TTL" envDefault:"24h"`
 	RefreshTTL time.Duration `env:"REFRESH_TOKEN_TTL" envDefault:"168h"`

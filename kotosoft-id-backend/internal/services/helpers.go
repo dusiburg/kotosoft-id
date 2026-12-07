@@ -8,10 +8,53 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	"net/url"
 	"strings"
 
 	"golang.org/x/crypto/bcrypt"
 )
+
+// dummyBcryptHash is used when a user lookup fails so login timing matches a real bcrypt check.
+var dummyBcryptHash = func() string {
+	h, _ := bcrypt.GenerateFromPassword([]byte("dummy-constant-time-password"), bcrypt.DefaultCost)
+	return string(h)
+}()
+
+func NormalizeEmail(email string) string {
+	return strings.ToLower(strings.TrimSpace(email))
+}
+
+func isValidPKCEChallenge(challenge string) bool {
+	if len(challenge) < 43 || len(challenge) > 128 {
+		return false
+	}
+	for i := 0; i < len(challenge); i++ {
+		c := challenge[i]
+		if !((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '-' || c == '_') {
+			return false
+		}
+	}
+	return true
+}
+
+func ValidateRedirectURI(raw string) bool {
+	u, err := url.Parse(raw)
+	if err != nil || u.Scheme == "" || u.Host == "" || u.Fragment != "" {
+		return false
+	}
+	scheme := strings.ToLower(u.Scheme)
+	return scheme == "http" || scheme == "https"
+}
+
+func grantTypesAllowed(clientGrantsJSON json.RawMessage, grantType string) bool {
+	grants := scopesFromJSON(clientGrantsJSON)
+	for _, g := range grants {
+		if g == grantType {
+			return true
+		}
+	}
+	return false
+}
 
 func newOpaqueToken(nBytes int) (string, error) {
 	b := make([]byte, nBytes)

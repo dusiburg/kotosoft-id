@@ -74,7 +74,7 @@ export default function Consents({ consents, setConsents }: Props) {
             </ItemActions>
           </Item>
         ))}
-        {list == null && <h2 className="text-lg">{t("noConsents")}</h2>}
+        {(!list || list.length === 0) && <h2 className="text-lg">{t("noConsents")}</h2>}
       </div>
     </div>
   );

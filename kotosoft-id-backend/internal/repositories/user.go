@@ -2,10 +2,12 @@ package repositories
 
 import (
 	"context"
+	"errors"
 	"fmt"
 
 	"github.com/dusiburg/kotosoft-id/internal/models"
 	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
@@ -19,7 +21,7 @@ func NewUserRepository(db *pgxpool.Pool) *UserRepository {
 
 func (r *UserRepository) IsUserExistsByEmail(ctx context.Context, email string) bool {
 	var exists bool
-	_ = r.db.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM users WHERE email = $1)`, email).Scan(&exists)
+	_ = r.db.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM users WHERE LOWER(email) = LOWER($1))`, email).Scan(&exists)
 	return exists
 }
 
@@ -31,6 +33,10 @@ func (r *UserRepository) CreateUser(ctx context.Context, user models.User) (*mod
 	`, user.Email, user.PasswordHash, user.FirstName, user.SecondName, user.BirthDate, user.Sex).
 		Scan(&user.ID, &user.IsAdmin, &user.CreatedAt, &user.UpdatedAt)
 	if err != nil {
+		var pgErr *pgconn.PgError
+		if errors.As(err, &pgErr) && pgErr.Code == "23505" {
+			return nil, models.ErrAlreadyExists
+		}
 		return nil, fmt.Errorf("create user: %w", err)
 	}
 	return &user, nil
@@ -65,7 +71,7 @@ func (r *UserRepository) GetUserByEmail(ctx context.Context, email string) (*mod
 	err := r.db.QueryRow(ctx, `
 		SELECT id, email, password_hash, first_name, second_name,
 		       birth_date, sex, is_admin, created_at, updated_at
-		FROM users WHERE email = $1
+		FROM users WHERE LOWER(email) = LOWER($1)
 	`, email).Scan(
 		&u.ID, &u.Email, &u.PasswordHash,
 		&u.FirstName, &u.SecondName,
